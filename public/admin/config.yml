@@ -1,0 +1,132 @@
+# Trang quản trị nội dung (Decap CMS). Mở tại: tenmien/admin
+backend:
+  name: github
+  repo: natuancn85-gif/minhnguyen-vinfast   # TODO: thay sau khi tạo kho GitHub
+  branch: main
+# Bật dòng dưới để thử trên máy: chạy "npx decap-server" rồi "npm run dev"
+local_backend: true
+locale: vi
+site_url: https://minhnguyenvinfast.vn
+logo_url: /favicon.svg
+media_folder: public/images/uploads
+public_folder: /images/uploads
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: "-"
+
+collections:
+  - name: products
+    label: Sản phẩm (xe)
+    label_singular: xe
+    folder: src/content/products
+    create: true
+    slug: "{{slug}}"
+    identifier_field: name
+    summary: "{{name}} - {{price}} đ"
+    sortable_fields: [order, name, price]
+    fields:
+      - { label: "Tên xe (ví dụ Evo200)", name: name, widget: string }
+      - { label: "Hiện trên web", name: published, widget: boolean, default: true }
+      - { label: "Loại xe", name: category, widget: select, options: [{ label: "Xe pin rời", value: "pin-roi" }, { label: "Xe đổi pin", value: "doi-pin" }] }
+      - { label: "Giá niêm yết (đồng, bỏ trống sẽ hiện Liên hệ)", name: price, widget: number, value_type: int, required: false }
+      - { label: "Giá khuyến mãi (đồng, bỏ trống nếu không có)", name: salePrice, widget: number, value_type: int, required: false }
+      - { label: "Ảnh chính", name: image, widget: image }
+      - { label: "Thêm ảnh", name: gallery, widget: list, required: false, field: { label: Ảnh, name: img, widget: image } }
+      - label: Màu sắc
+        name: colors
+        widget: list
+        required: false
+        fields:
+          - { label: Tên màu, name: name, widget: string }
+          - { label: Mã màu, name: hex, widget: color }
+          - { label: "Ảnh xe màu này", name: image, widget: image, required: false }
+      - { label: "Cần bằng lái", name: license, widget: boolean, default: true }
+      - { label: "Ảnh xoay 360°: đường dẫn mẫu, dùng {NN} cho số khung (01, 02...)", name: frames360, widget: string, required: false, hint: "Ví dụ /images/uploads/rasad-{NN}.webp. Chụp 24 đến 36 ảnh quanh xe, đặt tên theo số thứ tự." }
+      - { label: "Số ảnh 360°", name: frameCount, widget: number, value_type: int, required: false }
+      - { label: "Quãng đường mỗi lần sạc", name: range, widget: string, required: false }
+      - { label: "Tốc độ tối đa", name: maxSpeed, widget: string, required: false }
+      - { label: "Pin", name: battery, widget: string, required: false }
+      - { label: "Động cơ", name: motor, widget: string, required: false }
+      - { label: "Thời gian sạc", name: chargeTime, widget: string, required: false }
+      - { label: "Bán chạy (hiện ở trang chủ)", name: bestseller, widget: boolean, default: false }
+      - { label: "Thứ tự hiển thị (số nhỏ hiện trước)", name: order, widget: number, value_type: int, default: 100 }
+      - { label: "Mô tả ngắn", name: summary, widget: text }
+      - { label: "Bài giới thiệu chi tiết", name: body, widget: markdown }
+
+  - name: news
+    label: Tin tức
+    label_singular: bài viết
+    folder: src/content/news
+    create: true
+    slug: "{{slug}}"
+    identifier_field: title
+    sortable_fields: [date, title]
+    fields:
+      - { label: Tiêu đề, name: title, widget: string }
+      - { label: Ngày đăng, name: date, widget: datetime, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", time_format: false }
+      - { label: Ảnh đại diện, name: image, widget: image }
+      - { label: Tóm tắt, name: summary, widget: text }
+      - { label: Hiện trên web, name: published, widget: boolean, default: true }
+      - { label: Nội dung, name: body, widget: markdown }
+
+  - name: services
+    label: Dịch vụ
+    label_singular: dịch vụ
+    folder: src/content/services
+    create: true
+    identifier_field: title
+    fields:
+      - { label: Tên dịch vụ, name: title, widget: string }
+      - { label: "Biểu tượng (emoji)", name: icon, widget: string, default: "⚡" }
+      - { label: Mô tả, name: summary, widget: text }
+      - { label: Thứ tự, name: order, widget: number, value_type: int, default: 100 }
+
+  - name: faqs
+    label: Câu hỏi thường gặp
+    label_singular: câu hỏi
+    folder: src/content/faqs
+    create: true
+    identifier_field: question
+    fields:
+      - { label: Câu hỏi, name: question, widget: string }
+      - { label: Câu trả lời, name: body, widget: markdown }
+      - { label: Thứ tự, name: order, widget: number, value_type: int, default: 100 }
+
+  - name: settings
+    label: Cài đặt chung
+    files:
+      - name: general
+        label: Thông tin cửa hàng, logo, banner
+        file: src/data/settings.json
+        fields:
+          - { label: Tên cửa hàng, name: siteName, widget: string }
+          - { label: Khẩu hiệu, name: tagline, widget: string }
+          - { label: "Logo (nên dùng ảnh ngang, nền trong suốt)", name: logo, widget: image }
+          - { label: "Hotline (viết liền, ví dụ 0838266655)", name: hotline, widget: string }
+          - { label: "Hotline hiển thị (ví dụ 083.826.6655)", name: hotlineDisplay, widget: string }
+          - { label: Số Zalo, name: zalo, widget: string }
+          - { label: Email, name: email, widget: string, required: false }
+          - { label: Địa chỉ đầy đủ, name: address, widget: string }
+          - { label: Số nhà và đường, name: streetAddress, widget: string }
+          - { label: Thành phố, name: city, widget: string }
+          - { label: Tỉnh, name: region, widget: string }
+          - { label: Giờ mở cửa, name: openingHours, widget: string }
+          - { label: "Link nhúng Google Maps", name: mapEmbed, widget: string }
+          - { label: Facebook, name: facebook, widget: string, required: false }
+          - { label: TikTok, name: tiktok, widget: string, required: false }
+          - { label: YouTube, name: youtube, widget: string, required: false }
+          - { label: Tiêu đề banner trang chủ, name: heroTitle, widget: string }
+          - { label: Mô tả banner, name: heroText, widget: text }
+          - { label: Ảnh banner, name: heroImage, widget: image }
+          - label: Số liệu nổi bật
+            name: stats
+            widget: list
+            fields:
+              - { label: Số liệu, name: value, widget: string }
+              - { label: Mô tả, name: label, widget: string }
+      - name: about
+        label: Trang giới thiệu
+        file: src/data/gioi-thieu.md
+        fields:
+          - { label: Nội dung, name: body, widget: markdown }

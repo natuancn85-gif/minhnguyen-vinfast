@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import TrustBar from '../components/TrustBar.astro';
+import LeadForm from '../components/LeadForm.astro';
+import s from '../data/settings.json';
+import { Content as About } from '../data/gioi-thieu.md';
+---
+<Base title="Giới thiệu Minh Nguyễn VinFast - Đại lý xe máy điện tại Hòa Bình" description={`${s.siteName} là đại lý ủy quyền xe máy điện VinFast tại ${s.address}. Bán xe chính hãng, trả góp, bảo dưỡng và giao xe tận nhà.`}>
+  <section class="page-hero" style="padding-bottom:96px"><div class="container"><h1>Về Minh Nguyễn VinFast</h1><p>{s.tagline}</p></div></section>
+  <TrustBar />
+  <section class="section"><div class="container prose">
+    <About />
+  </div></section>
+  <LeadForm />
+</Base>

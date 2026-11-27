@@ -1,0 +1,27 @@
+{
+  "siteName": "Minh Nguyễn VinFast",
+  "tagline": "Đại lý xe máy điện VinFast chính hãng tại Hòa Bình",
+  "logo": "/images/logo.svg",
+  "hotline": "0838266655",
+  "hotlineDisplay": "083.826.6655",
+  "zalo": "0838266655",
+  "email": "",
+  "address": "211 Cù Chính Lan, TP. Hòa Bình, tỉnh Hòa Bình",
+  "streetAddress": "211 Cù Chính Lan",
+  "city": "Hòa Bình",
+  "region": "Hòa Bình",
+  "openingHours": "07:30 - 20:00, tất cả các ngày trong tuần",
+  "mapEmbed": "https://www.google.com/maps?q=211+C%C3%B9+Ch%C3%ADnh+Lan,+H%C3%B2a+B%C3%ACnh&output=embed",
+  "facebook": "",
+  "tiktok": "",
+  "youtube": "",
+  "heroTitle": "Xe máy điện VinFast chính hãng tại Hòa Bình",
+  "heroText": "Giá tốt, trả góp 0 đồng, giao xe tận nhà. Đến 211 Cù Chính Lan để lái thử miễn phí hôm nay.",
+  "heroImage": "/images/hero.svg",
+  "stats": [
+    { "value": "1.000+", "label": "Khách hàng tin chọn" },
+    { "value": "20+", "label": "Mẫu xe sẵn có" },
+    { "value": "6 năm", "label": "Bảo hành xe đến" },
+    { "value": "8 năm", "label": "Bảo hành pin đến" }
+  ]
+}

@@ -1,0 +1,21 @@
+---
+import { getCollection, render } from 'astro:content';
+const faqs = (await getCollection('faqs')).sort((a, b) => a.data.order - b.data.order);
+const items = await Promise.all(faqs.map(async (f) => ({ q: f.data.question, a: f.body?.trim() ?? '', C: (await render(f)).Content })));
+---
+<div class="faq">
+  {items.map(({ q, C }) => (
+    <details>
+      <summary>{q}</summary>
+      <div class="faq-a"><C /></div>
+    </details>
+  ))}
+</div>
+<style>
+.faq{display:grid;gap:12px;max-width:860px}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 20px}
+summary{cursor:pointer;font-weight:700;color:var(--navy);padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:'+';font-size:22px;color:var(--blue);line-height:1}
+details[open] summary::after{content:'–'}
+.faq-a{color:var(--muted);padding-bottom:10px}
+</style>

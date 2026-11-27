@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import s from '../data/settings.json';
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Cửa hàng & xưởng dịch vụ xe máy điện VinFast tại TP. Hòa Bình" description={`Địa chỉ cửa hàng ${s.siteName}: ${s.address}. Giờ mở cửa ${s.openingHours}. Bán xe, trả góp, bảo dưỡng, sửa chữa xe máy điện VinFast.`}>
+  <section class="page-hero"><div class="container"><h1>Cửa hàng & xưởng dịch vụ</h1><p>Ghé thăm để xem xe và lái thử miễn phí.</p></div></section>
+  <section class="section"><div class="container store">
+    <div class="store-info card">
+      <h2>{s.siteName}</h2>
+      <p>📍 <strong>Địa chỉ:</strong> {s.address}</p>
+      <p>📞 <strong>Hotline:</strong> <a href={`tel:${s.hotline}`}>{s.hotlineDisplay}</a></p>
+      <p>💬 <strong>Zalo:</strong> <a href={`https://zalo.me/${s.zalo}`} target="_blank" rel="noopener">{s.zalo}</a></p>
+      <p>🕒 <strong>Giờ mở cửa:</strong> {s.openingHours}</p>
+      <a class="btn btn-primary" target="_blank" rel="noopener" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}`}>Chỉ đường Google Maps</a>
+    </div>
+    <iframe title="Bản đồ cửa hàng" src={s.mapEmbed} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div></section>
+  <section class="section soft"><div class="container">
+    <div class="section-head"><h2>Dịch vụ</h2></div>
+    <div class="grid grid-4">{services.map((sv) => <div class="card" style="padding:24px"><div style="font-size:32px">{sv.data.icon}</div><h3 style="color:var(--navy);margin:8px 0">{sv.data.title}</h3><p style="margin:0;color:var(--muted)">{sv.data.summary}</p></div>)}</div>
+  </div></section>
+</Base>
+<style>
+.store{display:grid;grid-template-columns:1fr 1.3fr;gap:24px}
+.store-info{padding:28px}
+.store-info h2{margin-top:0;color:var(--navy)}
+.store-info a:not(.btn){color:var(--blue);font-weight:700}
+.store iframe{width:100%;min-height:380px;border:0;border-radius:var(--radius)}
+@media (max-width:860px){.store{grid-template-columns:1fr}}
+</style>

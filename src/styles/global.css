@@ -1,0 +1,41 @@
+:root{
+  --blue:#1464F4; --blue-dark:#0B3EB5; --navy:#0B2A6F; --mint:#7DF9C2;
+  --bg:#ffffff; --soft:#F1F5FF; --text:#0f172a; --muted:#64748b; --line:#e2e8f0;
+  --red:#e11d48; --radius:18px; --shadow:0 10px 30px rgba(11,42,111,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Be Vietnam Pro",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text);background:var(--bg);line-height:1.6}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit;text-decoration:none}
+.container{width:min(1200px,100% - 32px);margin-inline:auto}
+.section{padding:72px 0}
+.section.soft{background:var(--soft)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:32px;flex-wrap:wrap}
+.section-head h2{font-size:clamp(26px,3.4vw,38px);line-height:1.2;margin:0;color:var(--navy)}
+.section-head p{margin:6px 0 0;color:var(--muted)}
+.eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border-radius:999px;font-weight:700;border:2px solid transparent;cursor:pointer;font-size:15px;transition:.2s}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-dark)}
+.btn-light{background:#fff;color:var(--navy)}
+.btn-outline{border-color:var(--blue);color:var(--blue);background:transparent}
+.btn-outline:hover{background:var(--blue);color:#fff}
+.grid{display:grid;gap:24px}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:.25s}
+.card:hover{box-shadow:var(--shadow);transform:translateY(-4px)}
+.price{color:var(--red);font-weight:800;font-size:20px;white-space:nowrap}
+.old-price{color:var(--muted);text-decoration:line-through;font-size:14px;margin-left:8px}
+.badge{position:absolute;top:14px;left:14px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.prose{max-width:760px}
+.prose h2{color:var(--navy);margin-top:32px}
+.breadcrumb{font-size:14px;color:var(--muted);padding:18px 0}
+.breadcrumb a{color:var(--blue)}
+.page-hero{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:56px 0}
+.page-hero h1{margin:0;font-size:clamp(28px,4vw,44px)}
+.page-hero p{margin:8px 0 0;opacity:.9}
+input,select,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-color:transparent}
+@media (max-width:640px){.section{padding:52px 0}}

@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { getCollection, render } from 'astro:content';
+import { fmtDate } from '../../lib/format';
+import s from '../../data/settings.json';
+export async function getStaticPaths() {
+  const news = await getCollection('news', (n) => n.data.published);
+  return news.map((n) => ({ params: { id: n.id }, props: { n } }));
+}
+const { n } = Astro.props;
+const { Content } = await render(n);
+const schema = [{
+  '@context': 'https://schema.org', '@type': 'Article', headline: n.data.title, description: n.data.summary,
+  image: new URL(n.data.image, Astro.site).href, datePublished: n.data.date.toISOString(),
+  author: { '@type': 'Organization', name: s.siteName }, publisher: { '@id': new URL('/#business', Astro.site).href },
+}];
+---
+<Base title={n.data.title} description={n.data.summary} image={n.data.image} schema={schema} type="article">
+  <div class="container breadcrumb"><a href="/">Trang chủ</a> / <a href="/tin-tuc/">Tin tức</a></div>
+  <article class="container prose art">
+    <time datetime={n.data.date.toISOString()}>{fmtDate(n.data.date)}</time>
+    <h1>{n.data.title}</h1>
+    <p class="lead-p">{n.data.summary}</p>
+    <img src={n.data.image} alt={n.data.title} width="600" height="340" />
+    <Content />
+  </article>
+  <div style="height:56px"></div>
+  <LeadForm />
+</Base>
+<style>
+.art h1{font-size:clamp(28px,4vw,42px);color:var(--navy);line-height:1.2;margin:6px 0}
+.art time{color:var(--muted);font-size:14px}
+.lead-p{font-size:18px;color:var(--muted)}
+.art img{border-radius:var(--radius);margin:20px 0;width:100%}
+</style>

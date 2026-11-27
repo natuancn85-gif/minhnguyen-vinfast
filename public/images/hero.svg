@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+<defs><radialGradient id="r" cx=".6" cy=".4" r=".7"><stop offset="0" stop-color="#7DF9C2" stop-opacity=".55"/><stop offset="1" stop-color="#7DF9C2" stop-opacity="0"/></radialGradient></defs>
+<circle cx="460" cy="250" r="260" fill="url(#r)"/>
+<ellipse cx="400" cy="470" rx="300" ry="20" fill="#000" opacity=".18"/>
+<g transform="translate(40 60) scale(1.25)">
+<circle cx="160" cy="290" r="58" fill="#0f172a"/><circle cx="160" cy="290" r="30" fill="#cbd5e1"/>
+<circle cx="450" cy="290" r="58" fill="#0f172a"/><circle cx="450" cy="290" r="30" fill="#cbd5e1"/>
+<path d="M120 270 Q140 200 230 205 L330 210 Q360 160 410 150 L440 120 L470 125 L450 170 Q500 210 505 270 L400 270 Q380 235 340 250 L250 270 Z" fill="#ffffff"/>
+<path d="M230 205 Q245 175 300 178 L330 210 Z" fill="#0f172a"/>
+<path d="M440 120 L430 80 L470 70" fill="none" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round"/>
+<rect x="462" y="118" width="26" height="12" rx="6" fill="#fde68a"/>
+<path d="M260 235 L300 236" stroke="#1464F4" stroke-width="8" stroke-linecap="round"/>
+</g></svg>

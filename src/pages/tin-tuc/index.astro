@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import { getCollection } from 'astro:content';
+const news = (await getCollection('news', (n) => n.data.published)).sort((a, b) => +b.data.date - +a.data.date);
+---
+<Base title="Tin tức, ưu đãi & kinh nghiệm xe máy điện VinFast" description="Tin khuyến mãi, kinh nghiệm chọn và sử dụng xe máy điện VinFast từ Minh Nguyễn VinFast Hòa Bình.">
+  <section class="page-hero"><div class="container"><h1>Tin tức & kinh nghiệm</h1><p>Ưu đãi mới và mẹo dùng xe điện.</p></div></section>
+  <section class="section"><div class="container grid grid-3">{news.map((n) => <NewsCard n={n} />)}</div></section>
+</Base>

@@ -1,0 +1,107 @@
+---
+// Khung xem xe: đổi màu, hiệu ứng 3D khi rê/kéo, và xoay 360° nếu có bộ ảnh 360.
+interface Props { name: string; image: string; colors?: { name: string; hex: string; image?: string }[]; frames360?: string; frameCount?: number; dark?: boolean; eager?: boolean }
+const { name, image, colors = [], frames360, frameCount = 0, dark = false, eager = false } = Astro.props;
+const has360 = !!frames360 && frameCount > 1;
+const swatches = colors.filter((c) => c.image);
+---
+<div class:list={['pv', { dark, is360: has360 }]} data-frames={frames360} data-count={frameCount}>
+  <div class="pv-stage">
+    <div class="pv-tilt">
+      <img class="pv-img" src={image} alt={`Xe máy điện VinFast ${name}`} width="1200" height="637" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} draggable="false" />
+    </div>
+    <div class="pv-floor"></div>
+    <span class="pv-hint">{has360 ? '⟲ Kéo để xoay 360°' : '⟲ Kéo để xem 3D'}</span>
+  </div>
+  {swatches.length > 1 && (
+    <div class="pv-swatches" role="radiogroup" aria-label="Chọn màu">
+      {swatches.map((c, i) => (
+        <button type="button" class:list={['pv-sw', { on: i === 0 }]} data-img={c.image} data-name={c.name} style={`--c:${c.hex}`} aria-label={c.name} title={c.name}></button>
+      ))}
+      <span class="pv-cname">{swatches[0].name}</span>
+    </div>
+  )}
+</div>
+
+<style>
+.pv{user-select:none}
+.pv-stage{position:relative;perspective:1100px;aspect-ratio:3/2;overflow:hidden;max-width:100%;display:grid;place-items:center;cursor:grab;touch-action:pan-y}
+.pv-stage:active{cursor:grabbing}
+.pv-tilt{width:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.pv-img{width:100%;aspect-ratio:3/2;object-fit:cover;transform:scale(1.38);transition:opacity .25s;filter:drop-shadow(0 24px 24px rgba(11,42,111,.18));pointer-events:none}
+.pv-floor{position:absolute;left:14%;right:14%;bottom:12%;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.25),transparent);transition:transform .5s}
+.pv-hint{position:absolute;right:10px;bottom:0;font-size:12px;font-weight:700;color:var(--blue);background:rgba(255,255,255,.85);padding:4px 10px;border-radius:999px}
+.dark .pv-hint{background:rgba(255,255,255,.15);color:#fff}
+.pv-swatches{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.pv-sw{width:28px;height:28px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0;transition:.2s}
+.pv-sw.on{box-shadow:0 0 0 2px var(--blue);transform:scale(1.12)}
+.pv-cname{font-weight:700;color:var(--navy);min-width:90px}
+.dark .pv-cname{color:#fff}
+</style>
+
+<script>
+  function initViewer(root: HTMLElement) {
+    const stage = root.querySelector('.pv-stage') as HTMLElement;
+    const tilt = root.querySelector('.pv-tilt') as HTMLElement;
+    const img = root.querySelector('.pv-img') as HTMLImageElement;
+    const floor = root.querySelector('.pv-floor') as HTMLElement;
+    const tpl = root.dataset.frames;
+    const count = Number(root.dataset.count || 0);
+    const is360 = !!tpl && count > 1;
+    const frameUrl = (i: number) => tpl!.replace('{NN}', String(i + 1).padStart(2, '0'));
+    let frame = 0, loaded = false, dragging = false, startX = 0, baseRot = 0, rot = 0;
+
+    const preload = () => {
+      if (loaded || !is360) return; loaded = true;
+      for (let i = 0; i < count; i++) { const im = new Image(); im.src = frameUrl(i); }
+    };
+    const setFrame = (f: number) => { frame = ((f % count) + count) % count; img.src = frameUrl(frame); };
+    const apply = (ry: number, rx = 0) => {
+      tilt.style.transform = `rotateY(${ry}deg) rotateX(${rx}deg)`;
+      floor.style.transform = `scaleX(${1 - Math.abs(ry) / 120})`;
+    };
+
+    stage.addEventListener('pointerenter', preload);
+    stage.addEventListener('pointerdown', (e) => {
+      dragging = true; startX = e.clientX; baseRot = is360 ? frame : rot; preload();
+      tilt.style.transition = 'none'; stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', (e) => {
+      const r = stage.getBoundingClientRect();
+      if (dragging) {
+        const dx = e.clientX - startX;
+        if (is360) setFrame(baseRot - Math.round(dx / (r.width / count / 1.2)));
+        else { rot = Math.max(-38, Math.min(38, baseRot + dx / 6)); apply(rot); }
+      } else if (e.pointerType === 'mouse' && !is360) {
+        const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+        apply(px * 18, -py * 10);
+      }
+    });
+    const end = () => {
+      if (!dragging) return; dragging = false;
+      tilt.style.transition = '';
+      if (!is360) { rot = 0; apply(0); }
+    };
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
+    stage.addEventListener('pointerleave', () => { if (!dragging && !is360) apply(0); });
+
+    root.querySelectorAll<HTMLButtonElement>('.pv-sw').forEach((b) => b.addEventListener('click', () => {
+      root.querySelectorAll('.pv-sw').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+      img.style.opacity = '0';
+      setTimeout(() => { img.src = b.dataset.img!; img.onload = () => (img.style.opacity = '1'); }, 180);
+      const n = root.querySelector('.pv-cname'); if (n) n.textContent = b.dataset.name!;
+      tilt.animate([{ transform: 'rotateY(-25deg)' }, { transform: 'rotateY(0deg)' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }));
+
+    // Tự xoay nhẹ một vòng khi xe 360 xuất hiện trên màn hình
+    if (is360 && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((ents) => {
+        if (!ents[0].isIntersecting) return; io.disconnect(); preload();
+        let i = 0; const t = setInterval(() => { if (dragging || ++i > count) return clearInterval(t); setFrame(frame + 1); }, 70);
+      }, { threshold: 0.5 });
+      io.observe(stage);
+    }
+  }
+  document.querySelectorAll<HTMLElement>('.pv').forEach(initViewer);
+</script>

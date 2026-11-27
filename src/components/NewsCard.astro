@@ -1,0 +1,19 @@
+---
+import { fmtDate } from '../lib/format';
+const { n } = Astro.props;
+---
+<article class="card nc">
+  <a href={`/tin-tuc/${n.id}/`}><img src={n.data.image} alt={n.data.title} loading="lazy" width="600" height="340" /></a>
+  <div class="nc-body">
+    <time datetime={n.data.date.toISOString()}>{fmtDate(n.data.date)}</time>
+    <h3><a href={`/tin-tuc/${n.id}/`}>{n.data.title}</a></h3>
+    <p>{n.data.summary}</p>
+  </div>
+</article>
+<style>
+.nc-body{padding:18px 20px 22px}
+.nc time{font-size:13px;color:var(--muted)}
+.nc h3{margin:6px 0;font-size:19px;color:var(--navy);line-height:1.35}
+.nc h3 a:hover{color:var(--blue)}
+.nc p{margin:0;color:var(--muted);font-size:15px}
+</style>

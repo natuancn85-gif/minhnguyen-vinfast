@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" role="img" aria-label="Minh Nguyễn VinFast">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#0B3EB5"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="4" width="56" height="56" rx="16" fill="url(#g)"/>
+  <path d="M13 46V18l11 15 11-15v28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 14l-6 15h8l-7 17" fill="none" stroke="#7DF9C2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="70" y="31" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="22" font-weight="800" fill="#0B2A6F">MINH NGUYỄN</text>
+  <text x="70" y="51" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="12.5" font-weight="600" letter-spacing="1.6" fill="#1464F4">XE MÁY ĐIỆN VINFAST</text>
+</svg>

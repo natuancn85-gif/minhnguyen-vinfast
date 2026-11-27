@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import LeadForm from '../components/LeadForm.astro';
+import s from '../data/settings.json';
+---
+<Base title="Liên hệ Minh Nguyễn VinFast - Hotline 083.826.6655" description={`Liên hệ ${s.siteName}: hotline ${s.hotlineDisplay}, Zalo ${s.zalo}, địa chỉ ${s.address}. Đặt lịch lái thử xe máy điện VinFast miễn phí.`}>
+  <section class="page-hero"><div class="container"><h1>Liên hệ</h1><p>Gọi, nhắn Zalo hoặc để lại thông tin, chúng tôi sẽ gọi lại ngay.</p></div></section>
+  <section class="section"><div class="container grid grid-3">
+    <a class="card ct" href={`tel:${s.hotline}`}><span>📞</span><strong>Hotline</strong>{s.hotlineDisplay}</a>
+    <a class="card ct" href={`https://zalo.me/${s.zalo}`} target="_blank" rel="noopener"><span>💬</span><strong>Zalo</strong>{s.zalo}</a>
+    <a class="card ct" href="/cua-hang/"><span>📍</span><strong>Địa chỉ</strong>{s.address}</a>
+  </div></section>
+  <LeadForm />
+</Base>
+<style>.ct{padding:28px;display:flex;flex-direction:column;gap:4px}.ct span{font-size:32px}.ct strong{color:var(--navy);font-size:18px}</style>

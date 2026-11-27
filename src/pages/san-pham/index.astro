@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { getCollection } from 'astro:content';
+import { priceText } from '../../lib/format';
+const products = (await getCollection('products', (p) => p.data.published)).sort((a, b) => a.data.order - b.data.order);
+const groups = [['pin-roi', 'Xe máy điện pin rời'], ['doi-pin', 'Xe máy điện đổi pin']] as const;
+const list = {
+  '@context': 'https://schema.org', '@type': 'ItemList', name: 'Bảng giá xe máy điện VinFast',
+  itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(`/san-pham/${p.id}/`, Astro.site).href, name: `VinFast ${p.data.name}` })),
+};
+---
+<Base title="Bảng giá xe máy điện VinFast mới nhất tại Hòa Bình" description="Bảng giá các mẫu xe máy điện VinFast: Rasad, Evo Grand, Feliz 2027, Viper, Kinet, Kyo, Evo, Flazz. Giá tốt, trả góp 0 đồng tại Minh Nguyễn VinFast, TP. Hòa Bình." schema={[list]}>
+  <section class="page-hero"><div class="container"><h1>Xe máy điện VinFast</h1><p>Bảng giá và thông số các mẫu xe đang bán tại Minh Nguyễn VinFast.</p></div></section>
+  {groups.map(([key, label]) => {
+    const items = products.filter((p) => p.data.category === key);
+    return items.length > 0 && (
+      <section class="section"><div class="container">
+        <div class="section-head"><h2>{label}</h2></div>
+        <div class="grid grid-3">{items.map((p) => <ProductCard p={p} />)}</div>
+      </div></section>
+    );
+  })}
+  <section class="section soft"><div class="container">
+    <div class="section-head"><h2>Bảng giá tóm tắt</h2></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Mẫu xe</th><th>Quãng đường</th><th>Tốc độ tối đa</th><th>Bằng lái</th><th>Giá bán</th></tr></thead>
+      <tbody>{products.map((p) => <tr><td><a href={`/san-pham/${p.id}/`}>VinFast {p.data.name}</a></td><td>{p.data.range}</td><td>{p.data.maxSpeed}</td><td>{p.data.license ? 'Cần' : 'Không cần'}</td><td class="price">{priceText(p.data)}</td></tr>)}</tbody>
+    </table></div>
+  </div></section>
+  <LeadForm />
+</Base>
+<style>
+.tbl-wrap{overflow-x:auto;background:#fff;border-radius:var(--radius);border:1px solid var(--line)}
+.tbl{width:100%;border-collapse:collapse;min-width:560px}
+.tbl th,.tbl td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line)}
+.tbl th{background:var(--navy);color:#fff;font-size:14px}
+.tbl td a{color:var(--blue);font-weight:700}
+.tbl .price{font-size:16px}
+</style>

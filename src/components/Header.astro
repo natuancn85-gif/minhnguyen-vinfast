@@ -1,0 +1,38 @@
+---
+import s from '../data/settings.json';
+const links = [
+  ['/', 'Trang chủ'], ['/gioi-thieu/', 'Giới thiệu'], ['/san-pham/', 'Sản phẩm'],
+  ['/cua-hang/', 'Cửa hàng & dịch vụ'], ['/tin-tuc/', 'Tin tức'], ['/lien-he/', 'Liên hệ'],
+];
+const path = Astro.url.pathname;
+---
+<header class="hdr">
+  <div class="container hdr-in">
+    <a href="/" class="logo" aria-label={s.siteName}><img src={s.logo} alt={s.siteName} width="208" height="51" /></a>
+    <input type="checkbox" id="nav-toggle" hidden />
+    <label for="nav-toggle" class="burger" aria-label="Mở menu"><span></span><span></span><span></span></label>
+    <nav class="nav">
+      {links.map(([href, label]) => (
+        <a href={href} class={(href === '/' ? path === '/' : path.startsWith(href)) ? 'active' : ''}>{label}</a>
+      ))}
+      <a href="/lien-he/#dat-lich" class="btn btn-primary nav-cta">Đặt lịch lái thử</a>
+    </nav>
+  </div>
+</header>
+<style>
+.hdr{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hdr-in{display:flex;align-items:center;justify-content:space-between;height:76px;gap:16px}
+.logo img{height:46px;width:auto}
+.nav{display:flex;align-items:center;gap:26px;font-weight:600;font-size:15px}
+.nav a:not(.btn):hover,.nav a.active{color:var(--blue)}
+.nav-cta{padding:10px 18px}
+.burger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px}
+.burger span{width:24px;height:2px;background:var(--navy);border-radius:2px}
+@media (max-width:1000px){
+  .burger{display:flex}
+  .nav{position:absolute;top:76px;left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;gap:0;padding:8px 16px 16px;border-bottom:1px solid var(--line);display:none}
+  .nav a:not(.btn){padding:12px 0;border-bottom:1px solid var(--line)}
+  .nav-cta{margin-top:12px}
+  #nav-toggle:checked ~ .nav{display:flex}
+}
+</style>

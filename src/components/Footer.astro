@@ -1,0 +1,37 @@
+---
+import s from '../data/settings.json';
+const year = new Date().getFullYear();
+---
+<footer class="ftr">
+  <div class="container ftr-grid">
+    <div>
+      <img src={s.logo} alt={s.siteName} class="ftr-logo" width="208" height="51" />
+      <p>{s.tagline}.</p>
+      <p>📍 {s.address}<br />🕒 {s.openingHours}</p>
+    </div>
+    <div>
+      <h3>Liên kết</h3>
+      <a href="/san-pham/">Sản phẩm</a><a href="/cua-hang/">Cửa hàng & dịch vụ</a><a href="/tin-tuc/">Tin tức</a><a href="/gioi-thieu/">Giới thiệu</a>
+    </div>
+    <div>
+      <h3>Liên hệ</h3>
+      <a href={`tel:${s.hotline}`}>📞 Hotline: {s.hotlineDisplay}</a>
+      <a href={`https://zalo.me/${s.zalo}`} target="_blank" rel="noopener">💬 Zalo: {s.zalo}</a>
+      {s.email && <a href={`mailto:${s.email}`}>✉️ {s.email}</a>}
+      {s.facebook && <a href={s.facebook} target="_blank" rel="noopener">Facebook</a>}
+      {s.tiktok && <a href={s.tiktok} target="_blank" rel="noopener">TikTok</a>}
+      {s.youtube && <a href={s.youtube} target="_blank" rel="noopener">YouTube</a>}
+    </div>
+  </div>
+  <div class="container ftr-bottom">© {year} {s.siteName}. Đại lý ủy quyền xe máy điện VinFast.</div>
+</footer>
+<style>
+.ftr{background:var(--navy);color:#cbd5e1;padding:56px 0 0;margin-top:0}
+.ftr-grid{display:grid;grid-template-columns:2fr 1fr 1.3fr;gap:40px}
+.ftr-logo{height:46px;width:auto;background:#fff;border-radius:12px;padding:6px 10px}
+.ftr h3{color:#fff;font-size:16px;margin:0 0 12px}
+.ftr a{display:block;padding:4px 0}
+.ftr a:hover{color:var(--mint)}
+.ftr-bottom{border-top:1px solid rgba(255,255,255,.12);margin-top:40px;padding:18px 0;font-size:14px}
+@media (max-width:800px){.ftr-grid{grid-template-columns:1fr}}
+</style>

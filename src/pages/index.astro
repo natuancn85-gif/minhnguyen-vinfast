@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import TrustBar from '../components/TrustBar.astro';
+import ProductCard from '../components/ProductCard.astro';
+import NewsCard from '../components/NewsCard.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Faq from '../components/Faq.astro';
+import { getCollection } from 'astro:content';
+import { faqSchema } from '../lib/faq';
+import ProductViewer from '../components/ProductViewer.astro';
+import s from '../data/settings.json';
+
+const products = (await getCollection('products', (p) => p.data.published)).sort((a, b) => a.data.order - b.data.order);
+const best = products.filter((p) => p.data.bestseller && !p.data.frames360);
+const featured = products.find((p) => p.data.frames360) ?? products[0];
+const swap = products.filter((p) => p.data.category === 'doi-pin');
+const news = (await getCollection('news', (n) => n.data.published)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title={`Xe máy điện VinFast chính hãng tại Hòa Bình - Giá tốt, trả góp 0đ | ${s.siteName}`}
+  description="Minh Nguyễn VinFast - đại lý xe máy điện VinFast chính hãng tại 211 Cù Chính Lan, TP. Hòa Bình. Bảng giá mới nhất, trả góp 0 đồng, lái thử miễn phí, giao xe tận nhà. Hotline 083.826.6655."
+  schema={[await faqSchema()]}>
+  <section class="hero">
+    <div class="container hero-in">
+      <div class="hero-text">
+        <span class="eyebrow">Đại lý ủy quyền VinFast</span>
+        <h1>{s.heroTitle}</h1>
+        <p>{s.heroText}</p>
+        <div class="hero-btns">
+          <a href="/san-pham/" class="btn btn-light">Khám phá dòng xe</a>
+          <a href={`tel:${s.hotline}`} class="btn btn-outline hero-call">📞 Gọi {s.hotlineDisplay}</a>
+        </div>
+        <div class="hero-stats">{s.stats.slice(0, 3).map((st) => <div><strong>{st.value}</strong><span>{st.label}</span></div>)}</div>
+      </div>
+      <div class="hero-img">
+        <ProductViewer name={featured.data.name} image={featured.data.image} colors={featured.data.colors} frames360={featured.data.frames360} frameCount={featured.data.frameCount} dark eager />
+        <a href={`/san-pham/${featured.id}/`} class="hero-tag">VinFast {featured.data.name} · Xem chi tiết →</a>
+      </div>
+    </div>
+  </section>
+  <TrustBar />
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Được chọn nhiều nhất</span><h2>Sản phẩm bán chạy</h2></div>
+        <a href="/san-pham/" class="btn btn-outline">Xem tất cả xe</a>
+      </div>
+      <div class="grid grid-3">{best.map((p) => <ProductCard p={p} />)}</div>
+    </div>
+  </section>
+
+  {swap.length > 0 && (
+    <section class="section soft">
+      <div class="container">
+        <div class="section-head"><div><span class="eyebrow">Đổi pin trong vài phút</span><h2>Dòng xe đổi pin</h2><p>Không cần chờ sạc, đổi pin tại trạm và đi tiếp.</p></div></div>
+        <div class="grid grid-3">{swap.map((p) => <ProductCard p={p} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">Dịch vụ tại cửa hàng</span><h2>Mua xe dễ dàng tại Minh Nguyễn VinFast</h2></div></div>
+      <div class="grid grid-4">
+        {services.map((sv) => <div class="svc"><span>{sv.data.icon}</span><h3>{sv.data.title}</h3><p>{sv.data.summary}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="container stats-in">{s.stats.map((st) => <div><strong>{st.value}</strong><span>{st.label}</span></div>)}</div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">Cẩm nang</span><h2>Tin tức & kinh nghiệm</h2></div><a href="/tin-tuc/" class="btn btn-outline">Xem tất cả</a></div>
+      <div class="grid grid-3">{news.map((n) => <NewsCard n={n} />)}</div>
+    </div>
+  </section>
+
+  <section class="section soft">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">Hỏi đáp</span><h2>Câu hỏi thường gặp</h2></div></div>
+      <Faq />
+    </div>
+  </section>
+
+  <LeadForm />
+</Base>
+<style>
+.hero{background:radial-gradient(1200px 500px at 80% 0%,#2f7bff 0%,transparent 60%),linear-gradient(135deg,var(--navy) 0%,var(--blue-dark) 55%,var(--blue) 100%);color:#fff;padding:64px 0 96px;overflow:hidden}
+.hero-in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero .eyebrow{color:var(--mint)}
+.hero h1{font-size:clamp(32px,5vw,56px);line-height:1.1;margin:10px 0 16px}
+.hero p{font-size:18px;opacity:.92;max-width:540px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0}
+.hero-call{border-color:#fff;color:#fff}
+.hero-call:hover{background:#fff;color:var(--navy)}
+.hero-stats{display:flex;gap:32px;flex-wrap:wrap}
+.hero-stats strong{display:block;font-size:28px;color:var(--mint)}
+.hero-stats span{font-size:14px;opacity:.85}
+.hero-tag{display:block;text-align:center;margin-top:8px;font-weight:700;color:var(--mint)}
+.svc{background:var(--soft);border-radius:var(--radius);padding:26px}
+.svc span{font-size:34px}
+.svc h3{margin:10px 0 6px;color:var(--navy)}
+.svc p{margin:0;color:var(--muted)}
+.stats{background:var(--navy);color:#fff;padding:48px 0}
+.stats-in{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center}
+.stats strong{display:block;font-size:clamp(28px,4vw,42px);color:var(--mint)}
+@media (max-width:860px){.hero-in{grid-template-columns:minmax(0,1fr)}.hero-img{width:100%;max-width:520px;margin:auto}.stats-in{grid-template-columns:1fr 1fr}}
+</style>

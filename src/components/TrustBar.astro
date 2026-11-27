@@ -1,0 +1,20 @@
+---
+const items = [
+  ['✅', 'Đại lý ủy quyền', 'Xe chính hãng VinFast'],
+  ['🛡️', 'Bảo hành đến 6 năm', 'Pin bảo hành đến 8 năm'],
+  ['💳', 'Trả góp 0 đồng', 'Duyệt hồ sơ trong ngày'],
+  ['🚚', 'Giao xe tận nhà', 'Miễn phí tại TP. Hòa Bình'],
+];
+---
+<div class="container trust">
+  {items.map(([i, t, d]) => <div class="t-item"><span>{i}</span><div><strong>{t}</strong><small>{d}</small></div></div>)}
+</div>
+<style>
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-top:-48px;position:relative;z-index:2}
+.t-item{display:flex;gap:12px;align-items:center}
+.t-item span{font-size:28px;width:52px;height:52px;display:grid;place-items:center;background:var(--soft);border-radius:14px;flex:none}
+.t-item strong{display:block;color:var(--navy)}
+.t-item small{color:var(--muted)}
+@media (max-width:900px){.trust{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.trust{grid-template-columns:1fr}}
+</style>

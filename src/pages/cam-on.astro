@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import s from '../data/settings.json';
+---
+<Base title="Cảm ơn bạn đã đăng ký" description="Đăng ký thành công.">
+  <section class="section"><div class="container" style="text-align:center;max-width:640px">
+    <div style="font-size:64px">🎉</div>
+    <h1 style="color:var(--navy)">Cảm ơn bạn đã đăng ký!</h1>
+    <p>Nhân viên {s.siteName} sẽ liên hệ với bạn sớm. Cần gấp, vui lòng gọi <a style="color:var(--blue);font-weight:700" href={`tel:${s.hotline}`}>{s.hotlineDisplay}</a>.</p>
+    <a href="/" class="btn btn-primary">Về trang chủ</a>
+  </div></section>
+</Base>

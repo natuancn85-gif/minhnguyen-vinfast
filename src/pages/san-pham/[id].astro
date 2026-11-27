@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { getCollection, render } from 'astro:content';
+import { vnd, priceText } from '../../lib/format';
+import ProductViewer from '../../components/ProductViewer.astro';
+import s from '../../data/settings.json';
+
+export async function getStaticPaths() {
+  const products = await getCollection('products', (p) => p.data.published);
+  return products.map((p) => ({ params: { id: p.id }, props: { p, all: products } }));
+}
+const { p, all } = Astro.props;
+const d = p.data;
+const { Content } = await render(p);
+const price = d.salePrice ?? d.price;
+const others = all.filter((o) => o.id !== p.id).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+const specs = [['Bằng lái', d.license ? 'Cần bằng lái' : 'Không cần bằng lái'], ['Quãng đường', d.range], ['Tốc độ tối đa', d.maxSpeed], ['Pin', d.battery], ['Động cơ', d.motor], ['Thời gian sạc', d.chargeTime]].filter(([, v]) => v);
+const url = new URL(`/san-pham/${p.id}/`, Astro.site).href;
+const schema = [
+  {
+    '@context': 'https://schema.org', '@type': 'Product', name: `Xe máy điện VinFast ${d.name}`, description: d.summary,
+    image: [d.image, ...d.colors.map((c) => c.image).filter(Boolean)].map((u) => new URL(u!, Astro.site).href), brand: { '@type': 'Brand', name: 'VinFast' }, url,
+    additionalProperty: specs.map(([k, v]) => ({ '@type': 'PropertyValue', name: k, value: v })),
+    offers: { '@type': 'Offer', priceCurrency: 'VND', ...(price ? { price } : {}), availability: 'https://schema.org/InStock', url,
+      seller: { '@id': new URL('/#business', Astro.site).href } },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: Astro.site?.href },
+      { '@type': 'ListItem', position: 2, name: 'Sản phẩm', item: new URL('/san-pham/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: d.name, item: url },
+    ],
+  },
+];
+---
+<Base title={`VinFast ${d.name} giá ${priceText(d)} tại Hòa Bình`} description={`Xe máy điện VinFast ${d.name}: ${d.summary} Giá ${priceText(d)}, trả góp 0 đồng tại ${s.siteName}, ${s.address}.`} image={d.image} schema={schema} type="product">
+  <div class="container breadcrumb"><a href="/">Trang chủ</a> / <a href="/san-pham/">Sản phẩm</a> / {d.name}</div>
+  <section class="container pd">
+    <div class="pd-img"><ProductViewer name={d.name} image={d.image} colors={d.colors} frames360={d.frames360} frameCount={d.frameCount} eager /></div>
+    <div>
+      <span class="eyebrow">{d.category === 'doi-pin' ? 'Xe đổi pin' : 'Xe pin rời'}</span>
+      <h1>Xe máy điện VinFast {d.name}</h1>
+      <p class="pd-sum">{d.summary}</p>
+      <div class="pd-price"><span class="price">{priceText(d)}</span>{d.salePrice && d.price && <span class="old-price">{vnd(d.price)}</span>}</div>
+      {d.colors.length > 0 && <p class="pd-cl"><strong>Màu sắc:</strong> {d.colors.map((c) => c.name).join(', ')}</p>}
+      <table class="pd-spec">{specs.map(([k, v]) => <tr><th>{k}</th><td>{v}</td></tr>)}</table>
+      <div class="pd-btns">
+        <a href="#dat-lich" class="btn btn-primary">Đặt lịch lái thử</a>
+        <a href={`tel:${s.hotline}`} class="btn btn-outline">📞 {s.hotlineDisplay}</a>
+      </div>
+    </div>
+  </section>
+  <section class="section"><div class="container prose"><Content /></div></section>
+  <section class="section soft"><div class="container">
+    <div class="section-head"><h2>Mẫu xe khác</h2></div>
+    <div class="grid grid-3">{others.map((o) => <ProductCard p={o} />)}</div>
+  </div></section>
+  <LeadForm title={`Đăng ký lái thử VinFast ${d.name}`} />
+</Base>
+<style>
+.pd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:start}
+.pd-img{background:linear-gradient(180deg,#fff,var(--soft));border-radius:var(--radius);padding:24px 16px}
+.pd-cl{color:var(--muted)}
+.pd h1{font-size:clamp(28px,3.6vw,40px);color:var(--navy);margin:6px 0 10px;line-height:1.2}
+.pd-sum{color:var(--muted)}
+.pd-price .price{font-size:30px}
+.pd-colors{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.pd-colors span{display:flex;align-items:center;gap:6px;font-size:14px}
+.pd-colors i{width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+.pd-spec{width:100%;border-collapse:collapse;margin:12px 0 20px}
+.pd-spec th,.pd-spec td{text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}
+.pd-spec th{color:var(--muted);font-weight:600;width:45%}
+.pd-btns{display:flex;gap:12px;flex-wrap:wrap}
+@media (max-width:860px){.pd{grid-template-columns:minmax(0,1fr)}}
+</style>

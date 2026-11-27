@@ -1,0 +1,28 @@
+---
+name: "Rasad"
+category: "pin-roi"
+price: 78900000
+salePrice: 70900000
+image: "https://static-cms-prod.vinfastauto.com/statics/e-scooter/rasad/hinh-anh-vinfast-rasad-360-desktop-01-hq-20261118.webp"
+colors:
+  - name: "Đen bóng"
+    hex: "#111111"
+    image: "https://static-cms-prod.vinfastauto.com/statics/e-scooter/rasad/hinh-anh-vinfast-rasad-360-desktop-01-hq-20261118.webp"
+frames360: "https://static-cms-prod.vinfastauto.com/statics/e-scooter/rasad/hinh-anh-vinfast-rasad-360-mobile-{NN}-20261117.webp"
+frameCount: 51
+license: true
+bestseller: true
+order: 0
+summary: "Mẫu xe máy điện cao cấp mới nhất của VinFast. Kéo chuột hoặc vuốt để xoay xe 360 độ."
+published: true
+---
+
+## Vì sao nên chọn VinFast Rasad?
+
+Rasad là dòng xe máy điện cao cấp mới của VinFast, thiết kế sang trọng, trang bị hiện đại. Xe chính hãng, bảo hành và bảo dưỡng tại Minh Nguyễn VinFast, 211 Cù Chính Lan, TP. Hòa Bình.
+
+- Hỗ trợ trả góp 0 đồng, thủ tục nhanh.
+- Giao xe tận nhà trong khu vực Hòa Bình.
+- Lái thử miễn phí tại cửa hàng.
+
+*Giá và thông số mang tính tham khảo. Vui lòng gọi hotline để có giá mới nhất.*
