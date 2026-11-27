@@ -6,7 +6,7 @@ backend:
 # Bật dòng dưới để thử trên máy: chạy "npx decap-server" rồi "npm run dev"
 local_backend: true
 locale: vi
-site_url: https://minhnguyenvinfast.vn
+site_url: https://minhnguyen-vinfast.netlify.app
 logo_url: /favicon.svg
 media_folder: public/images/uploads
 public_folder: /images/uploads
