@@ -28,7 +28,7 @@ const stats = [
           alt={`Xe máy điện VinFast ${h.name}`} width="1200" height="640" fetchpriority="high" draggable="false" />
         {has360 && <canvas class="ph-cv" hidden aria-hidden="true"></canvas>}
       </div>
-      <span class="ph-hint">{has360 ? '⟲ Kéo để xoay 360°' : '⟲ Kéo để xem nghiêng'}</span>
+      <span class="ph-hint">{has360 ? '⟲ Kéo để xoay 360°' : '⟲ Kéo để xem nghiêng · ảnh 360° đang cập nhật'}</span>
     </div>
     {stats.length > 0 && (
       <div class="ph-stats">
@@ -86,7 +86,6 @@ const stats = [
 .hs-0{left:max(24px,calc((100vw - 1200px)/2));top:42%}
 .hs-1{right:max(24px,calc((100vw - 1200px)/2));top:30%}
 .hs-2{right:max(24px,calc((100vw - 1200px)/2));top:58%}
-.phero.ph2 .ph-stats{opacity:0}
 @media (max-width:760px){
   .phero.is-scroll{height:200svh}
   .ph-bike{--bw:96vw;inset:calc(var(--header-h) + 300px) 0 21vh}
