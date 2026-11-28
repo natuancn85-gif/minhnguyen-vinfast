@@ -28,7 +28,7 @@ export class Spin {
         (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => {
           this.ok[i] = true;
           if (i === 0 || this.drawn < 0) this.first(im);
-          this.drawn = -1; this.draw();
+          this.key = ''; this.draw();
           next();
         });
       };
@@ -56,24 +56,36 @@ export class Spin {
     requestAnimationFrame(go);
   }
   set(t: number) { this.autoOn = false; this.target = t; if (!this.raf) this.raf = requestAnimationFrame(this.tick); }
-  jump(t: number) { this.target = this.cur = t; this.drawn = -1; this.draw(); }
+  jump(t: number) { this.target = this.cur = t; this.draw(); }
   tick = () => {
     const d = this.target - this.cur;
     this.cur = Math.abs(d) < 0.02 ? this.target : this.cur + d * 0.18;
     this.draw();
     this.raf = this.cur !== this.target ? requestAnimationFrame(this.tick) : 0;
   };
-  draw() {
-    const f = this.mod(Math.round(this.cur));
-    let pick = -1;
+  // Vẽ khung hiện tại, hòa trộn với khung kế tiếp theo phần lẻ để chuyển động mượt
+  key = '';
+  nearest(f: number) {
     for (let r = 0; r <= this.count / 2; r++) {
-      if (this.ok[this.mod(f + r)]) { pick = this.mod(f + r); break; }
-      if (this.ok[this.mod(f - r)]) { pick = this.mod(f - r); break; }
+      if (this.ok[this.mod(f + r)]) return this.mod(f + r);
+      if (this.ok[this.mod(f - r)]) return this.mod(f - r);
     }
-    if (pick < 0 || pick === this.drawn) return;
+    return -1;
+  }
+  draw() {
+    const base = Math.floor(this.cur), t = this.cur - base;
+    const a = this.nearest(base);
+    if (a < 0) return;
+    const b = this.ok[this.mod(base + 1)] ? this.mod(base + 1) : a;
+    const k = `${a}|${b}|${b === a ? 0 : Math.round(t * 20)}`;
+    if (k === this.key) return;
+    this.key = k;
     const { width: w, height: h } = this.canvas;
-    this.ctx.clearRect(0, 0, w, h);
-    this.ctx.drawImage(this.imgs[pick]!, 0, 0, w, h);
-    this.drawn = pick;
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(this.imgs[a]!, 0, 0, w, h);
+    if (b !== a && t > 0.04) { ctx.globalAlpha = t; ctx.drawImage(this.imgs[b]!, 0, 0, w, h); ctx.globalAlpha = 1; }
+    this.drawn = a;
   }
 }

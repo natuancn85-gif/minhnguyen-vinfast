@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import LeadForm from '../../components/LeadForm.astro';
 import ProductViewer from '../../components/ProductViewer.astro';
+import ProductHero from '../../components/ProductHero.astro';
 import { getCollection, render } from 'astro:content';
 import { vnd, priceText } from '../../lib/format';
 import s from '../../data/settings.json';
@@ -44,10 +45,20 @@ const schema = [
       { '@type': 'ListItem', position: 3, name: `VinFast ${d.name}`, item: url } ] },
 ];
 ---
-<Base title={`Xe máy điện VinFast ${d.name} - Thông số & giá bán mới nhất`} description={`VinFast ${d.name}: ${d.summary} Giá ${priceText(d)}, trả góp 0 đồng tại ${s.siteName}, ${s.address}.`} image={d.image} schema={schema} type="product">
+<Base title={`Xe máy điện VinFast ${d.name} - Thông số & giá bán mới nhất`} description={`VinFast ${d.name}: ${d.summary} Giá ${priceText(d)}, trả góp 0 đồng tại ${s.siteName}, ${s.address}.`} image={d.image} schema={schema} type="product" overlay>
+  <ProductHero p={p} subtitle={d.license ? 'Xe máy điện' : 'Xe máy điện không cần bằng lái'}>
+    <i class="rule"></i>
+    <div class="h-price">{priceText(d)}</div>
+    {d.salePrice && d.price && <div class="h-old"><span class="old">{vnd(d.price)}</span><span class="tag">-{off}%</span></div>}
+    <p class="h-sum">{d.summary}</p>
+    <div class="h-btns">
+      <a href="#mua" class="btn btn-dark">Đặt mua ngay</a>
+      <a href="#dang-ky" class="btn btn-line">Nhận tư vấn</a>
+    </div>
+  </ProductHero>
   <div class="container">
     <nav class="breadcrumb"><a href="/">Trang chủ</a> / <a href="/san-pham/">Sản phẩm</a> / VinFast {d.name}</nav>
-    <h1 class="pd-h1">VINFAST {d.name.toUpperCase()}</h1>
+    <h2 class="pd-h1">Chọn màu & đặt mua VinFast {d.name}</h2>
   </div>
 
   <section class="container pd" id="mua" data-id={p.id} data-name={`VinFast ${d.name}`} data-price={price ?? 0}>
@@ -56,7 +67,7 @@ const schema = [
     </div>
     <div class="stage">
       <div class="ghost" aria-hidden="true">{d.name.toUpperCase()}</div>
-      <ProductViewer name={d.name} image={d.image} colors={[]} frames360={d.frames360} frames360Hd={d.frames360Hd} frameCount={d.frameCount} eager />
+      <ProductViewer name={d.name} image={d.image} colors={[]} eager />
     </div>
     <div class="buy">
       <ol class="steps"><li class="on">Lựa chọn xe</li><li>Nhập thông tin</li><li>Hoàn tất</li></ol>
@@ -139,7 +150,15 @@ const schema = [
   <LeadForm model={d.name} image={d.image} />
 </Base>
 <style>
-.pd-h1{font-size:clamp(24px,3vw,32px);font-weight:600;color:var(--blue);margin:4px 0 18px}
+.h-price{font-size:clamp(26px,3vw,36px);font-weight:700;color:var(--blue);line-height:1.1}
+.h-old{display:flex;gap:8px;align-items:center;margin-top:4px}
+.h-old .old{color:var(--muted);text-decoration:line-through;font-size:13px}
+.h-old .tag{background:var(--blue);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px}
+.h-sum{margin:10px 0 0;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.h-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.h-btns .btn{height:38px;font-size:12.5px;padding:0 16px}
+.rule{display:block;width:40px;height:1px;background:var(--blue);margin-bottom:10px}
+.pd-h1{padding-top:24px;font-size:clamp(24px,3vw,32px);font-weight:600;color:var(--blue);margin:4px 0 18px}
 .pd{display:grid;grid-template-columns:72px minmax(0,1fr) 340px;gap:24px;align-items:start;padding-bottom:48px}
 .thumbs{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto}
 .th{border:1px solid var(--line);background:#fff;border-radius:4px;padding:2px;cursor:pointer}
@@ -219,6 +238,7 @@ const schema = [
     }
     view.style.opacity = '0'; setTimeout(() => { view.src = imgs[i]; view.onload = () => (view.style.opacity = '1'); }, 150);
   };
+  document.addEventListener('hero:color', (e) => pick((e as CustomEvent).detail));
   pd.querySelectorAll<HTMLButtonElement>('.th, .sw button').forEach((b) => b.addEventListener('click', () => pick(Number(b.dataset.i))));
   const qty = document.getElementById('qty') as HTMLInputElement;
   pd.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) => b.addEventListener('click', () => { qty.value = String(Math.max(1, Math.min(20, Number(qty.value) + Number(b.dataset.q)))); }));

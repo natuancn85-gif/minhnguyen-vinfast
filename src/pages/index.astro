@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
 import LeadForm from '../components/LeadForm.astro';
+import ProductHero from '../components/ProductHero.astro';
 import { getCollection } from 'astro:content';
 import { faqSchema } from '../lib/faq';
 import { vnd, priceText, fmtDate } from '../lib/format';
@@ -13,31 +14,13 @@ const swap = products.filter((p) => p.data.category === 'doi-pin');
 const grid = products.filter((p) => p.id !== hero.id).slice(0, 12);
 const news = (await getCollection('news', (n) => n.data.published)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 6);
 const h = hero.data;
-const frameUrl = h.frames360 ? h.frames360.replace('{NN}', '01') : h.image;
-const split = (v?: string) => { const m = v?.match(/^\s*([\d.,]+)\s*(\S*)/); return m ? { n: m[1], u: m[2].replace(/\/l.*$/i, '') } : null; };
-const heroStats = [
-  { ...split(h.maxSpeed), l: 'Tốc độ tối đa' },
-  { ...split(h.range), l: 'Một lần sạc đầy' },
-  { ...split(h.trunk), u: 'L', l: 'Dung tích cốp' },
-].filter((x) => x.n);
-const frameHd = h.frames360Hd ? h.frames360Hd.replace('{NN}', '01') : '';
 ---
 <Base overlay title={`Xe máy điện VinFast chính hãng tại Hòa Bình - Giá & ưu đãi mới nhất | ${s.siteName}`}
   description={`${s.siteName} - đại lý xe máy điện VinFast chính hãng tại ${s.address}. Bảng giá mới nhất, trả góp 0 đồng, lái thử miễn phí, giao xe tận nhà. Hotline ${s.hotlineDisplay}.`}
   schema={[await faqSchema()]}>
 
   <!-- 1. Hero xoay 360° theo cuộn trang -->
-  <section class="hero" id="hero" data-frames={h.frames360} data-frames-hd={h.frames360Hd} data-count={h.frameCount ?? 0}>
-    <div class="hero-sticky">
-      <div class="hero-head">
-        <span class="eyebrow">{s.heroEyebrow}</span>
-        <h1>{s.heroTitle}<span>{s.heroSubtitle}</span></h1>
-      </div>
-      <div class="hero-bike" aria-label="Kéo để xoay xe 360 độ">
-        <img id="hero-img" src={frameUrl} srcset={frameHd ? `${frameUrl} 772w, ${frameHd} 2014w` : undefined} sizes="min(980px, 96vw)" alt={`Xe máy điện VinFast ${h.name}`} width="772" height="414" fetchpriority="high" draggable="false" />
-        <canvas id="hero-cv" hidden aria-hidden="true"></canvas>
-      </div>
-      <div class="hero-bl">
+  <ProductHero p={hero} scroll eyebrow={s.heroEyebrow} title={s.heroTitle} subtitle={s.heroSubtitle}>
         <div class="phase p1">
           <i class="rule"></i>
           <p>{s.heroText}</p>
@@ -54,22 +37,7 @@ const frameHd = h.frames360Hd ? h.frames360Hd.replace('{NN}', '01') : '';
           <span class="muted">Giá từ {priceText(h)}</span>
           <a href={`/san-pham/${hero.id}/`} class="more">Xem chi tiết xe →</a>
         </div>
-      </div>
-      {heroStats.length > 0 && (
-        <div class="hero-stats">
-          {heroStats.map((x, i) => (
-            <div class:list={['hs', `hs-${i}`]}><i class="rule"></i><b>{x.n}<small>{x.u}</small></b><span>{x.l}</span></div>
-          ))}
-        </div>
-      )}
-      <div class="hero-scroll" aria-hidden="true">CUỘN<i></i></div>
-      <div class="hero-br">
-        <span class="lbl">MÀU SƠN</span>
-        <div class="sw" role="radiogroup" aria-label="Chọn màu xe">{h.colors.map((c, i) => <button type="button" class:list={[{ on: i === 0 }]} style={`background:${c.hex}`} title={c.name} aria-label={c.name} data-i={i} data-img={c.image} data-name={c.name}></button>)}</div>
-        <small id="hero-cname">{h.colors[0]?.name}</small>
-      </div>
-    </div>
-  </section>
+        </ProductHero>
 
   <!-- 2. Dải cam kết chạy ngang -->
   <div class="marquee bg-night" aria-label="Cam kết của cửa hàng">
@@ -187,48 +155,18 @@ const frameHd = h.frames360Hd ? h.frames360Hd.replace('{NN}', '01') : '';
 
 <style>
 /* Hero */
-.hero{position:relative;height:230svh;background:radial-gradient(70% 55% at 50% 45%,#ffffff 0%,#E9EEF3 55%,#DDE4EB 100%)}
-.hero-sticky{position:sticky;top:0;height:100svh;overflow:hidden}
-.hero-head{position:absolute;top:calc(var(--header-h) + 3vh);left:0;right:0;text-align:center;z-index:2;transition:opacity .2s;padding:0 16px}
-.hero-head .eyebrow{font-size:10.5px}
-.hero h1{margin:14px 0 0;font-size:clamp(34px,5.4vw,64px);font-weight:500;line-height:1.08;letter-spacing:-.01em}
-.hero h1 span{display:block;color:#A7B0BC;font-weight:400}
-.hero-bike{position:absolute;inset:18vh 0 6vh;display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none}
-.hero-bike:active{cursor:grabbing}
-.hero-bike{--bw:min(980px,80vw,108vh)}
-.hero-bike img,.hero-bike canvas{grid-area:1/1;width:var(--bw);height:auto;transform:translateY(var(--ty,6vh)) scale(var(--sc,1));transition:transform .15s linear;filter:drop-shadow(0 30px 30px rgba(16,22,32,.15));pointer-events:none}
-.hero-bl{position:absolute;left:max(24px,calc((100vw - 1200px)/2));bottom:5vh;width:min(340px,80vw);z-index:3;font-size:12.5px;color:var(--ink-2)}
 .phase{transition:opacity .35s,transform .35s}
 .p2{position:absolute;left:0;bottom:0;opacity:0;transform:translateY(12px);pointer-events:none}
-.hero.ph2 .p1{opacity:0;transform:translateY(-12px);pointer-events:none}
-.hero.ph2 .p2{opacity:1;transform:none;pointer-events:auto}
+:global(.phero.ph2) .p1{opacity:0;transform:translateY(-12px);pointer-events:none}
+:global(.phero.ph2) .p2{opacity:1;transform:none;pointer-events:auto}
+.hero-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hero-btns .btn{height:36px;font-size:12px;padding:0 14px}
 .rule{display:block;width:40px;height:1px;background:var(--blue);margin-bottom:10px}
 .rule.wide{width:100%;background:var(--line);margin:12px 0}
 .p2 h2{font-size:20px;font-weight:500;color:var(--ink);margin:0 0 6px}
 .p2 strong{display:block;color:var(--ink);font-size:13px}
 .muted{color:var(--muted);font-size:12px}
 .more{display:block;color:var(--blue);font-weight:600;margin-top:6px}
-.hero-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.hero-btns .btn{height:36px;font-size:12px;padding:0 14px}
-.hero-scroll{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);font-size:10px;letter-spacing:.2em;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2}
-.hero-scroll i{width:1px;height:34px;background:linear-gradient(var(--muted),transparent)}
-.hero-br{position:absolute;right:max(24px,calc((100vw - 1200px)/2));bottom:5vh;z-index:3;display:grid;grid-template-columns:auto auto;gap:6px 18px;align-items:center;font-size:10px;letter-spacing:.14em;color:var(--muted)}
-.hero-br .sw{grid-column:1/-1;display:flex;gap:8px;order:3}
-.hero-br small{text-align:right;letter-spacing:0}
-.sw button{width:26px;height:26px;padding:0;border-radius:50%;box-shadow:0 0 0 1px var(--line);border:3px solid #fff;cursor:pointer;transition:.2s}
-.sw button:hover{transform:scale(1.1)}
-.sw button.on{box-shadow:0 0 0 2px var(--ink)}
-.hero-stats{position:absolute;inset:0;pointer-events:none;z-index:2;transition:opacity .3s}
-.hs{position:absolute;color:var(--ink)}
-.hs .rule{margin-bottom:12px}
-.hs b{display:block;font-size:clamp(34px,4vw,56px);font-weight:600;color:var(--blue);line-height:1;letter-spacing:-.01em}
-.hs b small{font-size:15px;font-weight:500;color:var(--ink);margin-left:4px}
-.hs span{display:block;margin-top:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
-.hs-0{left:max(24px,calc((100vw - 1200px)/2));top:42%}
-.hs-1{right:max(24px,calc((100vw - 1200px)/2));top:30%;text-align:left}
-.hs-2{right:max(24px,calc((100vw - 1200px)/2));top:58%;text-align:left}
-.hero.ph2 .hero-stats{opacity:0}
-@media (max-width:760px){.hero-bike{--bw:96vw}.hero-stats{inset:auto 16px auto 16px;top:calc(var(--header-h) + 200px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hs{position:static}.hs .rule{display:none}.hs b{font-size:24px}.hs b small{font-size:11px}.hs span{font-size:9px;letter-spacing:.08em;margin-top:4px}.hero{height:200svh}.hero-bike{inset:calc(var(--header-h) + 300px) 0 21vh}.hero-scroll{display:none}.hero-br{bottom:auto;top:calc(var(--header-h) + 262px);right:16px}.hero-bl{left:16px;bottom:3vh}}
 /* Marquee */
 .marquee{overflow:hidden;white-space:nowrap;font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:10px 0}
 .mq-track{display:inline-flex;animation:mq 40s linear infinite}
@@ -304,54 +242,6 @@ const frameHd = h.frames360Hd ? h.frames360Hd.replace('{NN}', '01') : '';
 </style>
 
 <script>
-  import { Spin, frameTemplate } from '../lib/spin360';
-  import { measure } from '../lib/fit';
-  // Hero: xoay 360° theo cuộn và kéo (canvas, ảnh nét cao trên màn hình lớn, chuyển khung mượt)
-  const hero = document.getElementById('hero') as HTMLElement;
-  const img = document.getElementById('hero-img') as HTMLImageElement;
-  const cv = document.getElementById('hero-cv') as HTMLCanvasElement;
-  const sd = hero.dataset.frames; const count = Number(hero.dataset.count || 0);
-  const head = hero.querySelector('.hero-head') as HTMLElement;
-  if (sd && count > 1) {
-    const spin = new Spin(cv, frameTemplate(sd, hero.dataset.framesHd, Math.min(980, innerWidth * 0.96))!, count);
-    spin.onReady = () => { const on = hero.querySelector<HTMLElement>('.sw button.on'); if (on && on.dataset.i !== '0') return; cv.hidden = false; img.hidden = true; };
-    spin.load();
-    let dragOffset = 0;
-    const progress = () => { const r = hero.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
-    const render = () => {
-      const p = progress();
-      spin.set(p * count + dragOffset);
-      head.style.opacity = String(Math.max(0, 1 - p * 3.2));
-      hero.style.setProperty('--sc', String(1 + p * 0.22));
-      hero.style.setProperty('--ty', `${6 - p * 10}vh`);
-      hero.classList.toggle('ph2', p > 0.28);
-    };
-    let queued = false;
-    addEventListener('scroll', () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; render(); }); }, { passive: true });
-    const bike = hero.querySelector('.hero-bike') as HTMLElement;
-    let down = false, sx = 0, base = 0;
-    bike.addEventListener('pointerdown', (e) => { down = true; sx = e.clientX; base = dragOffset; bike.setPointerCapture(e.pointerId); });
-    bike.addEventListener('pointermove', (e) => { if (!down) return; dragOffset = base - (e.clientX - sx) / 10; render(); });
-    bike.addEventListener('pointerup', () => (down = false));
-    bike.addEventListener('pointercancel', () => (down = false));
-    render();
-    // Đổi màu: màu đầu là bộ ảnh xoay 360°, các màu khác hiện ảnh tĩnh của màu đó
-    const cname = document.getElementById('hero-cname');
-    hero.querySelectorAll<HTMLButtonElement>('.sw button').forEach((b) => b.addEventListener('click', () => {
-      hero.querySelectorAll('.sw button').forEach((x) => x.classList.toggle('on', x === b));
-      if (cname) cname.textContent = b.dataset.name || '';
-      const i = Number(b.dataset.i);
-      if (i === 0 && spin.drawn >= 0) { img.hidden = true; cv.hidden = false; return; }
-      // Ảnh màu tĩnh có khoảng trống khác bộ 360°: đo rồi chỉnh cỡ để xe to bằng nhau
-      const src = b.dataset.img!;
-      Promise.all([measure(sd.replace('{NN}', '01')), measure(src)]).then(([a, c]) => {
-        const k = a && c ? (a.x1 - a.x0) / (c.x1 - c.x0) : 0.8;
-        img.style.width = `calc(var(--bw) * ${k.toFixed(3)})`;
-        img.removeAttribute('srcset'); img.src = src; img.hidden = false; cv.hidden = true;
-      });
-    }));
-  }
-
   // Carousel dùng chung
   document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
     const track = root.querySelector('[data-track]') as HTMLElement;

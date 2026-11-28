@@ -1,0 +1,104 @@
+---
+// Khối đầu trang: xe lớn ở giữa xoay 360° (nếu có bộ ảnh), thông số hai bên, chọn màu.
+// scroll = true: dùng ở trang chủ, xe xoay theo cuộn trang (khung dính).
+import { splitSpec } from '../lib/format';
+interface Props { p: any; scroll?: boolean; eyebrow?: string; title?: string; subtitle?: string; headTag?: 'h1' | 'h2' }
+const { p, scroll = false, eyebrow, title, subtitle } = Astro.props;
+const h = p.data;
+const has360 = !!h.frames360 && (h.frameCount ?? 0) > 1;
+const first = has360 ? h.frames360.replace('{NN}', '01') : (h.colors.find((c: any) => c.image)?.image ?? h.image);
+const firstHd = has360 && h.frames360Hd ? h.frames360Hd.replace('{NN}', '01') : '';
+const colors = h.colors.filter((c: any) => c.image);
+const stats = [
+  { ...splitSpec(h.maxSpeed), l: 'Tốc độ tối đa' },
+  { ...splitSpec(h.range), l: 'Một lần sạc đầy' },
+  { ...splitSpec(h.trunk), u: 'L', l: 'Dung tích cốp' },
+].filter((x) => x.n);
+---
+<section class:list={['phero', { 'is-scroll': scroll, is360: has360 }]} id={scroll ? 'hero' : undefined}
+  data-frames={h.frames360} data-frames-hd={h.frames360Hd} data-count={h.frameCount ?? 0} data-scroll={scroll ? '1' : undefined}>
+  <div class="ph-sticky">
+    <div class="ph-head">
+      {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+      <h1>{title ?? `VinFast ${h.name}`}{subtitle && <span>{subtitle}</span>}</h1>
+    </div>
+    <div class="ph-bike" aria-label={has360 ? 'Kéo để xoay xe 360 độ' : 'Kéo để xem xe nghiêng'}>
+      <div class="ph-tilt">
+        <img class="ph-img" src={first} srcset={firstHd ? `${first} 772w, ${firstHd} 2014w` : undefined} sizes="min(980px, 96vw)"
+          alt={`Xe máy điện VinFast ${h.name}`} width="1200" height="640" fetchpriority="high" draggable="false" />
+        {has360 && <canvas class="ph-cv" hidden aria-hidden="true"></canvas>}
+      </div>
+      <span class="ph-hint">{has360 ? '⟲ Kéo để xoay 360°' : '⟲ Kéo để xem nghiêng'}</span>
+    </div>
+    {stats.length > 0 && (
+      <div class="ph-stats">
+        {stats.map((x, i) => (
+          <div class:list={['hs', `hs-${i}`]}><i class="rule"></i><b>{x.n}<small>{x.u}</small></b><span>{x.l}</span></div>
+        ))}
+      </div>
+    )}
+    <div class="ph-bl"><slot /></div>
+    {scroll && <div class="ph-scroll" aria-hidden="true">CUỘN<i></i></div>}
+    {colors.length > 0 && (
+      <div class="ph-br">
+        <span class="lbl">MÀU SƠN</span>
+        <small class="ph-cname">{colors[0].name}</small>
+        <div class="sw" role="radiogroup" aria-label="Chọn màu xe">
+          {colors.map((c: any, i: number) => <button type="button" class:list={[{ on: i === 0 }]} style={`background:${c.hex}`} title={c.name} aria-label={c.name} data-i={i} data-img={c.image} data-name={c.name}></button>)}
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<style is:global>
+.phero{position:relative;background:radial-gradient(70% 55% at 50% 45%,#ffffff 0%,#E9EEF3 55%,#DDE4EB 100%)}
+.phero.is-scroll{height:230svh}
+.ph-sticky{position:relative;height:100svh;min-height:600px;overflow:hidden}
+.is-scroll .ph-sticky{position:sticky;top:0}
+.ph-head{position:absolute;top:calc(var(--header-h) + 3vh);left:0;right:0;text-align:center;z-index:2;transition:opacity .2s;padding:0 16px;pointer-events:none}
+.ph-head .eyebrow{font-size:10.5px}
+.ph-head h1{margin:14px 0 0;font-size:clamp(34px,5.4vw,64px);font-weight:500;line-height:1.08;letter-spacing:-.01em}
+.ph-head h1 span{display:block;color:#A7B0BC;font-weight:400}
+.ph-bike{--bw:min(980px,80vw,108vh);position:absolute;inset:18vh 0 6vh;display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;perspective:1000px}
+.ph-bike:active{cursor:grabbing}
+.ph-tilt{display:grid;place-items:center;transform-style:preserve-3d;will-change:transform}
+.ph-tilt img,.ph-tilt canvas{grid-area:1/1;width:var(--bw);height:auto;transform:translateY(var(--ty,6vh)) scale(var(--sc,1));transition:transform .15s linear;filter:drop-shadow(0 30px 30px rgba(16,22,32,.15));pointer-events:none;-webkit-user-drag:none}
+.ph-hint{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--blue);background:rgba(255,255,255,.85);padding:5px 12px;border-radius:999px;transition:opacity .4s;pointer-events:none}
+.phero.touched .ph-hint{opacity:0}
+.ph-bl{position:absolute;left:max(24px,calc((100vw - 1200px)/2));bottom:5vh;width:min(360px,80vw);z-index:3;font-size:12.5px;color:var(--ink-2)}
+.ph-scroll{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);font-size:10px;letter-spacing:.2em;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2}
+.ph-scroll i{width:1px;height:34px;background:linear-gradient(var(--muted),transparent)}
+.ph-hint{bottom:auto;top:0}
+.phero:not(.is-scroll) .ph-bike{inset:20vh 0 14vh;--ty:0vh}
+.ph-br{position:absolute;right:max(24px,calc((100vw - 1200px)/2));bottom:5vh;z-index:3;display:grid;grid-template-columns:auto auto;gap:6px 18px;align-items:center;font-size:10px;letter-spacing:.14em;color:var(--muted)}
+.ph-br .sw{grid-column:1/-1;display:flex;gap:8px}
+.ph-br small{text-align:right;letter-spacing:0}
+.ph-br .sw button{width:26px;height:26px;padding:0;border-radius:50%;box-shadow:0 0 0 1px var(--line);border:3px solid #fff;cursor:pointer;transition:.2s}
+.ph-br .sw button:hover{transform:scale(1.1)}
+.ph-br .sw button.on{box-shadow:0 0 0 2px var(--ink)}
+.ph-stats{position:absolute;inset:0;pointer-events:none;z-index:2;transition:opacity .3s}
+.ph-stats .hs{position:absolute;color:var(--ink)}
+.ph-stats .rule{display:block;width:40px;height:1px;background:var(--blue);margin-bottom:12px}
+.ph-stats b{display:block;font-size:clamp(34px,4vw,56px);font-weight:600;color:var(--blue);line-height:1;letter-spacing:-.01em}
+.ph-stats b small{font-size:15px;font-weight:500;color:var(--ink);margin-left:4px}
+.ph-stats span{display:block;margin-top:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.hs-0{left:max(24px,calc((100vw - 1200px)/2));top:42%}
+.hs-1{right:max(24px,calc((100vw - 1200px)/2));top:30%}
+.hs-2{right:max(24px,calc((100vw - 1200px)/2));top:58%}
+.phero.ph2 .ph-stats{opacity:0}
+@media (max-width:760px){
+  .phero.is-scroll{height:200svh}
+  .ph-bike{--bw:96vw;inset:calc(var(--header-h) + 300px) 0 21vh}
+  .ph-stats{inset:auto 16px auto 16px;top:calc(var(--header-h) + 200px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .ph-stats .hs{position:static}.ph-stats .rule{display:none}.ph-stats b{font-size:24px}.ph-stats b small{font-size:11px}.ph-stats span{font-size:9px;letter-spacing:.08em;margin-top:4px}
+  .ph-scroll{display:none}
+  .ph-br{bottom:auto;top:calc(var(--header-h) + 262px);right:16px}
+  .ph-bl{left:16px;bottom:3vh}
+}
+</style>
+
+<script>
+  import { initHero } from '../lib/hero';
+  document.querySelectorAll<HTMLElement>('.phero').forEach(initHero);
+</script>
