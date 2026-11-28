@@ -1,5 +1,6 @@
 ---
 name: "Flazz"
+price: 14200000
 category: "pin-roi"
 image: "https://static-cms-prod.vinfastauto.com/statics/e-scooter/updated/flazz/flazz-red-desktop.webp"
 colors:

@@ -1,5 +1,6 @@
 ---
 name: "Evo Lite Neo"
+price: 14400000
 category: "pin-roi"
 image: "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-lite-neo/evo-lite-neo-dark-green-desktop.webp"
 colors:

@@ -211,7 +211,13 @@ const schema = [
     pd.querySelectorAll('.th').forEach((b, k) => b.classList.toggle('on', k === i));
     pd.querySelectorAll('.sw button').forEach((b, k) => b.classList.toggle('on', k === i));
     document.getElementById('cname')!.textContent = names[i];
-    if (!is360) { view.style.opacity = '0'; setTimeout(() => { view.src = imgs[i]; view.onload = () => (view.style.opacity = '1'); }, 150); }
+    const cv = pd.querySelector('.pv-cv') as HTMLCanvasElement | null;
+    if (is360 && cv) {
+      // Màu đầu là bộ ảnh xoay 360°, màu khác hiện ảnh tĩnh
+      if (i === 0) { if (cv.width > 300) { cv.hidden = false; view.hidden = true; } return; }
+      cv.hidden = true; view.hidden = false; view.src = imgs[i]; return;
+    }
+    view.style.opacity = '0'; setTimeout(() => { view.src = imgs[i]; view.onload = () => (view.style.opacity = '1'); }, 150);
   };
   pd.querySelectorAll<HTMLButtonElement>('.th, .sw button').forEach((b) => b.addEventListener('click', () => pick(Number(b.dataset.i))));
   const qty = document.getElementById('qty') as HTMLInputElement;

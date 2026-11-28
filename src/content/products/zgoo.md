@@ -1,5 +1,6 @@
 ---
 name: "Zgoo"
+price: 13300000
 category: "pin-roi"
 image: "https://static-cms-prod.vinfastauto.com/statics/e-scooter/zgoo/zgoo-urban-green-desktop.webp"
 colors:

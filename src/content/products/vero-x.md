@@ -1,5 +1,6 @@
 ---
 name: "Vero X"
+price: 34900000
 category: "pin-roi"
 image: "https://static-cms-prod.vinfastauto.com/statics/e-scooter/updated/verox/verox-urban-green-desktop.webp"
 colors:

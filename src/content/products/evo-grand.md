@@ -1,5 +1,6 @@
 ---
 name: "Evo Grand"
+price: 22500000
 category: "pin-roi"
 image: "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand/hinh-anh-VinFast-Evo-Grand-mau-do-desktop.webp"
 colors:
