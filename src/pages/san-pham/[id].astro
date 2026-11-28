@@ -73,7 +73,7 @@ const schema = [
       <div class="ghost" aria-hidden="true">{d.name.toUpperCase()}</div>
       <div class="gal">
         <div class="gal-track" tabindex="0" aria-label="Vuốt trái, phải để xem các góc xe">
-          {slides.map((sl, i) => <figure class="gal-sl" data-s={i} data-c={sl.ci} hidden={sl.ci !== 0}><img class="bike-img" data-pad="0.92" src={sl.src} data-fit-ref={sl.ref} alt={`Xe máy điện VinFast ${d.name} màu ${sl.name} - góc ${sl.ai + 1}`} width="1200" height="800" loading={i === 0 ? 'eager' : 'lazy'} draggable="false" /></figure>)}
+          {slides.map((sl, i) => <figure class="gal-sl" data-s={i} data-c={sl.ci}><img class="bike-img" data-pad="0.92" src={sl.src} data-fit-ref={sl.ref} alt={`Xe máy điện VinFast ${d.name} màu ${sl.name} - góc ${sl.ai + 1}`} width="1200" height="800" loading={i === 0 ? 'eager' : 'lazy'} draggable="false" /></figure>)}
         </div>
         <button type="button" class="gal-nav prev" aria-label="Góc trước">‹</button>
         <button type="button" class="gal-nav next" aria-label="Góc sau">›</button>
@@ -194,7 +194,7 @@ const schema = [
 .gal-nav{position:absolute;top:45%;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.9);font-size:22px;line-height:1;cursor:pointer;color:var(--ink);display:grid;place-items:center}
 .gal-nav.prev{left:4px}.gal-nav.next{right:4px}
 .gal-nav[disabled]{opacity:.3;cursor:default}
-.gal-dots{display:flex;gap:6px;justify-content:center;margin-top:6px;min-height:6px}
+.gal-dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px;min-height:6px}
 .gal-dots i{width:6px;height:6px;border-radius:3px;background:rgba(16,22,32,.2);transition:.3s}
 .gal-dots i.on{width:22px;background:var(--blue)}
 .pv-floor{position:absolute;left:14%;right:14%;bottom:22px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.18),transparent);z-index:-1}
@@ -251,7 +251,7 @@ const schema = [
 .spec th{width:40%;color:var(--muted);font-weight:500}
 .similar{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 72px)/4);gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
 .similar > *{scroll-snap-align:start}
-@media (max-width:1000px){.pd{grid-template-columns:minmax(0,1fr)}.thumbs-wrap{order:2;min-width:0}.th-nav{display:none}.thumbs{flex-direction:row;max-height:none;overflow-x:auto}.stage{order:1}.buy{order:3}.thumbs .th{width:72px;flex:none}.buy{position:static}.similar{grid-auto-columns:45%}}
+@media (max-width:1000px){.pd{grid-template-columns:minmax(0,1fr)}.thumbs-wrap{order:2;min-width:0;flex-direction:row;align-items:center}.th-nav{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:0}.th-nav[data-dir='-1']::before{content:'‹';font-size:18px}.th-nav[data-dir='1']::before{content:'›';font-size:18px}.thumbs{flex:1;min-width:0}.thumbs{flex-direction:row;max-height:none;overflow-x:auto}.stage{order:1}.buy{order:3}.thumbs .th{width:72px;flex:none}.buy{position:static}.similar{grid-auto-columns:45%}}
 @media (max-width:700px){.hl{grid-template-columns:1fr 1fr}.hl-bike{grid-column:1/-1;grid-row:1}.hl-0,.hl-1,.hl-2,.hl-3{grid-row:auto;grid-column:auto;text-align:left}.intro-in{grid-template-columns:1fr}.intro-card{position:static}.tab-p{grid-template-columns:1fr}.similar{grid-auto-columns:70%}}
 </style>
 <script>
@@ -264,37 +264,40 @@ const schema = [
   const prev = pd.querySelector('.gal-nav.prev') as HTMLButtonElement, next = pd.querySelector('.gal-nav.next') as HTMLButtonElement;
   const imgs = names.map((_, c) => (sls.find((x) => Number(x.dataset.c) === c)?.querySelector('img') as HTMLImageElement)?.src);
   let color = 0, cur = 0;
-  const vis = () => sls.filter((x) => Number(x.dataset.c) === color);
+  // Một dải ảnh liền cho mọi màu: vuốt hết các góc của màu này sẽ sang các góc của màu kế tiếp
+  dots.innerHTML = sls.length > 1 ? sls.map(() => '<i></i>').join('') : '';
+  const thBox = pd.querySelector('.thumbs') as HTMLElement;
+  const setColor = (c: number) => {
+    if (c === color) return; color = c;
+    pd.querySelectorAll('.sw button').forEach((b, k) => b.classList.toggle('on', k === c));
+    document.getElementById('cname')!.textContent = names[c];
+  };
   const mark = () => {
-    const v = vis(); const k = Math.max(0, v.indexOf(sls[cur]));
-    dots.querySelectorAll('i').forEach((d, j) => d.classList.toggle('on', j === k));
-    prev.disabled = k === 0; next.disabled = k === v.length - 1;
-    prev.hidden = next.hidden = v.length < 2;
+    dots.querySelectorAll('i').forEach((d, j) => d.classList.toggle('on', j === cur));
+    prev.disabled = cur === 0; next.disabled = cur === sls.length - 1;
+    prev.hidden = next.hidden = sls.length < 2;
     ths.forEach((t, j) => t.classList.toggle('on', j === cur));
+    const t = ths[cur];
+    if (t) { // cuộn cột ảnh nhỏ (không cuộn cả trang) để ảnh đang xem luôn hiện
+      const vert = getComputedStyle(thBox).flexDirection === 'column';
+      const r = t.getBoundingClientRect(), R = thBox.getBoundingClientRect();
+      if (vert) thBox.scrollBy({ top: r.top - R.top - (R.height - r.height) / 2, behavior: 'smooth' });
+      else thBox.scrollBy({ left: r.left - R.left - (R.width - r.width) / 2, behavior: 'smooth' });
+    }
+    setColor(Number(sls[cur].dataset.c));
   };
   const go = (i: number, smooth = true) => {
-    cur = i; const el = sls[i];
-    track.scrollTo({ left: el.offsetLeft - track.offsetLeft, behavior: smooth ? 'smooth' : 'auto' }); mark();
+    cur = Math.max(0, Math.min(sls.length - 1, i));
+    track.scrollTo({ left: sls[cur].offsetLeft - track.offsetLeft, behavior: smooth ? 'smooth' : 'auto' }); mark();
   };
-  const pick = (c: number, slide?: number) => {
-    if (c !== color) {
-      color = c;
-      sls.forEach((x) => (x.hidden = Number(x.dataset.c) !== c));
-      dots.innerHTML = vis().length > 1 ? vis().map(() => '<i></i>').join('') : '';
-      pd.querySelectorAll('.sw button').forEach((b, k) => b.classList.toggle('on', k === c));
-      document.getElementById('cname')!.textContent = names[c];
-    }
-    go(slide ?? sls.indexOf(vis()[0]), false);
-  };
-  dots.innerHTML = vis().length > 1 ? vis().map(() => '<i></i>').join('') : '';
+  const pick = (c: number, slide?: number) => go(slide ?? sls.findIndex((x) => Number(x.dataset.c) === c));
   mark();
-  // Vuốt / cuộn ngang: cập nhật ảnh đang xem theo vị trí cuộn
   let st = 0;
   track.addEventListener('scroll', () => { clearTimeout(st); st = window.setTimeout(() => {
-    const v = vis(); const k = Math.round(track.scrollLeft / track.clientWidth);
-    if (v[k]) { cur = sls.indexOf(v[k]); mark(); }
+    const k = Math.round(track.scrollLeft / track.clientWidth);
+    if (sls[k] && k !== cur) { cur = k; mark(); }
   }, 60); }, { passive: true });
-  const step = (d: number) => { const v = vis(); const k = v.indexOf(sls[cur]) + d; if (v[k]) go(sls.indexOf(v[k])); };
+  const step = (d: number) => go(cur + d);
   prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
   track.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } });
   // Kéo bằng chuột trên máy tính
@@ -303,12 +306,9 @@ const schema = [
   addEventListener('pointermove', (e) => { if (dx < 0) return; track.scrollLeft = sl0 - (e.clientX - dx); });
   addEventListener('pointerup', (e) => { if (dx < 0) return; const moved = e.clientX - dx; dx = -1; track.style.scrollSnapType = ''; track.style.scrollBehavior = '';
     if (Math.abs(moved) > 40) step(moved < 0 ? 1 : -1); else go(cur); });
-  ths.forEach((t, j) => t.addEventListener('click', () => pick(Number(t.dataset.c), j)));
+  ths.forEach((t, j) => t.addEventListener('click', () => go(j)));
   pd.querySelectorAll<HTMLButtonElement>('.sw button').forEach((b) => b.addEventListener('click', () => pick(Number(b.dataset.i))));
-  pd.querySelectorAll<HTMLButtonElement>('.th-nav').forEach((b) => b.addEventListener('click', () => {
-    const j = (cur + Number(b.dataset.dir) + ths.length) % ths.length; pick(Number(ths[j].dataset.c), j);
-    ths[j].scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }));
+  pd.querySelectorAll<HTMLButtonElement>('.th-nav').forEach((b) => b.addEventListener('click', () => step(Number(b.dataset.dir))));
   const gifts = () => [...pd.querySelectorAll<HTMLInputElement>('input[name=qua]:checked')].map((i) => i.value);
   pd.querySelectorAll('input[name=qua]').forEach((i) => i.addEventListener('change', () => { document.getElementById('gift-n')!.textContent = `Đã chọn ${gifts().length}/3`; }));
   const qty = document.getElementById('qty') as HTMLInputElement;
