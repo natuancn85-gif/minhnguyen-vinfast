@@ -14,20 +14,22 @@ const grid = products.filter((p) => p.id !== hero.id).slice(0, 12);
 const news = (await getCollection('news', (n) => n.data.published)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 6);
 const h = hero.data;
 const frameUrl = h.frames360 ? h.frames360.replace('{NN}', '01') : h.image;
+const frameHd = h.frames360Hd ? h.frames360Hd.replace('{NN}', '01') : '';
 ---
 <Base overlay title={`Xe máy điện VinFast chính hãng tại Hòa Bình - Giá & ưu đãi mới nhất | ${s.siteName}`}
   description={`${s.siteName} - đại lý xe máy điện VinFast chính hãng tại ${s.address}. Bảng giá mới nhất, trả góp 0 đồng, lái thử miễn phí, giao xe tận nhà. Hotline ${s.hotlineDisplay}.`}
   schema={[await faqSchema()]}>
 
   <!-- 1. Hero xoay 360° theo cuộn trang -->
-  <section class="hero" id="hero" data-frames={h.frames360} data-count={h.frameCount ?? 0}>
+  <section class="hero" id="hero" data-frames={h.frames360} data-frames-hd={h.frames360Hd} data-count={h.frameCount ?? 0}>
     <div class="hero-sticky">
       <div class="hero-head">
         <span class="eyebrow">{s.heroEyebrow}</span>
         <h1>{s.heroTitle}<span>{s.heroSubtitle}</span></h1>
       </div>
       <div class="hero-bike" aria-label="Kéo để xoay xe 360 độ">
-        <img id="hero-img" src={frameUrl} alt={`Xe máy điện VinFast ${h.name}`} width="772" height="414" fetchpriority="high" draggable="false" />
+        <img id="hero-img" src={frameUrl} srcset={frameHd ? `${frameUrl} 772w, ${frameHd} 2014w` : undefined} sizes="min(1100px, 96vw)" alt={`Xe máy điện VinFast ${h.name}`} width="772" height="414" fetchpriority="high" draggable="false" />
+        <canvas id="hero-cv" hidden aria-hidden="true"></canvas>
       </div>
       <div class="hero-bl">
         <div class="phase p1">
@@ -180,7 +182,7 @@ const frameUrl = h.frames360 ? h.frames360.replace('{NN}', '01') : h.image;
 .hero h1 span{display:block;color:#A7B0BC;font-weight:400}
 .hero-bike{position:absolute;inset:18vh 0 6vh;display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none}
 .hero-bike:active{cursor:grabbing}
-.hero-bike img{width:min(1100px,96vw);height:auto;transform:translateY(var(--ty,6vh)) scale(var(--sc,1));transition:transform .15s linear;filter:drop-shadow(0 30px 30px rgba(16,22,32,.15));pointer-events:none}
+.hero-bike img,.hero-bike canvas{grid-area:1/1;width:min(1100px,96vw);height:auto;transform:translateY(var(--ty,6vh)) scale(var(--sc,1));transition:transform .15s linear;filter:drop-shadow(0 30px 30px rgba(16,22,32,.15));pointer-events:none}
 .hero-bl{position:absolute;left:max(24px,calc((100vw - 1200px)/2));bottom:5vh;width:min(340px,80vw);z-index:3;font-size:12.5px;color:var(--ink-2)}
 .phase{transition:opacity .35s,transform .35s}
 .p2{position:absolute;left:0;bottom:0;opacity:0;transform:translateY(12px);pointer-events:none}
@@ -277,32 +279,33 @@ const frameUrl = h.frames360 ? h.frames360.replace('{NN}', '01') : h.image;
 </style>
 
 <script>
-  // Hero: xoay 360° theo cuộn và kéo
+  import { Spin, frameTemplate } from '../lib/spin360';
+  // Hero: xoay 360° theo cuộn và kéo (canvas, ảnh nét cao trên màn hình lớn, chuyển khung mượt)
   const hero = document.getElementById('hero') as HTMLElement;
   const img = document.getElementById('hero-img') as HTMLImageElement;
-  const tpl = hero.dataset.frames; const count = Number(hero.dataset.count || 0);
+  const cv = document.getElementById('hero-cv') as HTMLCanvasElement;
+  const sd = hero.dataset.frames; const count = Number(hero.dataset.count || 0);
   const head = hero.querySelector('.hero-head') as HTMLElement;
-  const url = (i: number) => tpl!.replace('{NN}', String(i + 1).padStart(2, '0'));
-  let dragOffset = 0, lastFrame = -1;
-  if (tpl && count > 1) {
-    const cache: HTMLImageElement[] = [];
-    const preload = () => { if (cache.length) return; for (let i = 0; i < count; i++) { const im = new Image(); im.src = url(i); cache.push(im); } };
-    setTimeout(preload, 600);
+  if (sd && count > 1) {
+    const spin = new Spin(cv, frameTemplate(sd, hero.dataset.framesHd, Math.min(1100, innerWidth * 0.96))!, count);
+    spin.onReady = () => { cv.hidden = false; img.hidden = true; };
+    spin.load();
+    let dragOffset = 0;
     const progress = () => { const r = hero.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
     const render = () => {
       const p = progress();
-      const f = (((Math.round(p * count) + dragOffset) % count) + count) % count;
-      if (f !== lastFrame) { img.src = url(f); lastFrame = f; }
+      spin.set(p * count + dragOffset);
       head.style.opacity = String(Math.max(0, 1 - p * 3.2));
       hero.style.setProperty('--sc', String(1 + p * 0.22));
       hero.style.setProperty('--ty', `${6 - p * 10}vh`);
       hero.classList.toggle('ph2', p > 0.28);
     };
-    addEventListener('scroll', () => requestAnimationFrame(render), { passive: true });
+    let queued = false;
+    addEventListener('scroll', () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; render(); }); }, { passive: true });
     const bike = hero.querySelector('.hero-bike') as HTMLElement;
     let down = false, sx = 0, base = 0;
-    bike.addEventListener('pointerdown', (e) => { down = true; sx = e.clientX; base = dragOffset; preload(); bike.setPointerCapture(e.pointerId); });
-    bike.addEventListener('pointermove', (e) => { if (!down) return; dragOffset = base - Math.round((e.clientX - sx) / 12); render(); });
+    bike.addEventListener('pointerdown', (e) => { down = true; sx = e.clientX; base = dragOffset; bike.setPointerCapture(e.pointerId); });
+    bike.addEventListener('pointermove', (e) => { if (!down) return; dragOffset = base - (e.clientX - sx) / 10; render(); });
     bike.addEventListener('pointerup', () => (down = false));
     bike.addEventListener('pointercancel', () => (down = false));
     render();

@@ -43,6 +43,7 @@ collections:
           - { label: "Ảnh xe màu này", name: image, widget: image, required: false }
       - { label: "Cần bằng lái", name: license, widget: boolean, default: true }
       - { label: "Ảnh xoay 360°: đường dẫn mẫu, dùng {NN} cho số khung (01, 02...)", name: frames360, widget: string, required: false, hint: "Ví dụ /images/uploads/rasad-{NN}.webp. Chụp 24 đến 36 ảnh quanh xe, đặt tên theo số thứ tự." }
+      - { label: "Ảnh xoay 360° độ nét cao (cho màn hình lớn)", name: frames360Hd, widget: string, required: false, hint: "Như trên nhưng ảnh khổ lớn (rộng khoảng 2000px). Bỏ trống thì dùng ảnh thường." }
       - { label: "Số ảnh 360°", name: frameCount, widget: number, value_type: int, required: false }
       - { label: "Quãng đường mỗi lần sạc", name: range, widget: string, required: false }
       - { label: "Công suất tối đa", name: power, widget: string, required: false }

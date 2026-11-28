@@ -1,14 +1,15 @@
 ---
 // Khung xem xe: đổi màu, hiệu ứng 3D khi rê/kéo, và xoay 360° nếu có bộ ảnh 360.
-interface Props { name: string; image: string; colors?: { name: string; hex: string; image?: string }[]; frames360?: string; frameCount?: number; dark?: boolean; eager?: boolean }
-const { name, image, colors = [], frames360, frameCount = 0, dark = false, eager = false } = Astro.props;
+interface Props { name: string; image: string; colors?: { name: string; hex: string; image?: string }[]; frames360?: string; frames360Hd?: string; frameCount?: number; dark?: boolean; eager?: boolean }
+const { name, image, colors = [], frames360, frames360Hd, frameCount = 0, dark = false, eager = false } = Astro.props;
 const has360 = !!frames360 && frameCount > 1;
 const swatches = colors.filter((c) => c.image);
 ---
-<div class:list={['pv', { dark, is360: has360 }]} data-frames={frames360} data-count={frameCount}>
+<div class:list={['pv', { dark, is360: has360 }]} data-frames={frames360} data-frames-hd={frames360Hd} data-count={frameCount}>
   <div class="pv-stage">
     <div class="pv-tilt">
-      <img class="pv-img" src={image} alt={`Xe máy điện VinFast ${name}`} width="1200" height="637" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} draggable="false" />
+      <img class="pv-img bike-img" data-pad="0.92" src={image} alt={`Xe máy điện VinFast ${name}`} width="1200" height="637" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} draggable="false" />
+      {has360 && <canvas class="pv-img pv-cv fit" hidden aria-hidden="true"></canvas>}
     </div>
     <div class="pv-floor"></div>
     <span class="pv-hint">{has360 ? '⟲ Kéo để xoay 360°' : '⟲ Kéo để xem 3D'}</span>
@@ -28,7 +29,8 @@ const swatches = colors.filter((c) => c.image);
 .pv-stage{position:relative;perspective:1100px;aspect-ratio:3/2;overflow:hidden;max-width:100%;display:grid;place-items:center;cursor:grab;touch-action:pan-y}
 .pv-stage:active{cursor:grabbing}
 .pv-tilt{width:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1);will-change:transform}
-.pv-img{width:100%;aspect-ratio:3/2;object-fit:cover;transform:scale(1.38);transition:opacity .25s;filter:drop-shadow(0 24px 24px rgba(11,42,111,.18));pointer-events:none}
+.pv-tilt{position:relative}
+.pv-img{transition:opacity .25s,transform .45s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 24px 24px rgba(11,42,111,.18));pointer-events:none}
 .pv-floor{position:absolute;left:14%;right:14%;bottom:12%;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.25),transparent);transition:transform .5s}
 .pv-hint{position:absolute;right:10px;bottom:0;font-size:12px;font-weight:700;color:var(--blue);background:rgba(255,255,255,.85);padding:4px 10px;border-radius:999px}
 .dark .pv-hint{background:rgba(255,255,255,.15);color:#fff}
@@ -40,39 +42,42 @@ const swatches = colors.filter((c) => c.image);
 </style>
 
 <script>
+  import { Spin, frameTemplate } from '../lib/spin360';
+  import { measure, applyFit } from '../lib/fit';
   function initViewer(root: HTMLElement) {
     const stage = root.querySelector('.pv-stage') as HTMLElement;
     const tilt = root.querySelector('.pv-tilt') as HTMLElement;
-    const img = root.querySelector('.pv-img') as HTMLImageElement;
+    const img = root.querySelector('img.pv-img') as HTMLImageElement;
+    const cv = root.querySelector('canvas.pv-cv') as HTMLCanvasElement | null;
     const floor = root.querySelector('.pv-floor') as HTMLElement;
-    const tpl = root.dataset.frames;
     const count = Number(root.dataset.count || 0);
-    const is360 = !!tpl && count > 1;
-    const frameUrl = (i: number) => tpl!.replace('{NN}', String(i + 1).padStart(2, '0'));
-    let frame = 0, loaded = false, dragging = false, startX = 0, baseRot = 0, rot = 0;
-
-    const preload = () => {
-      if (loaded || !is360) return; loaded = true;
-      for (let i = 0; i < count; i++) { const im = new Image(); im.src = frameUrl(i); }
-    };
-    const setFrame = (f: number) => { frame = ((f % count) + count) % count; img.src = frameUrl(frame); };
+    const sd = root.dataset.frames;
+    const is360 = !!sd && count > 1 && !!cv;
+    let spin: Spin | null = null;
+    if (is360) {
+      spin = new Spin(cv!, frameTemplate(sd, root.dataset.framesHd, stage.offsetWidth)!, count);
+      const fitCanvas = () => measure(sd!.replace('{NN}', '01')).then((b) => b && applyFit(cv!, b, 0.92));
+      spin.onReady = () => { cv!.hidden = false; img.hidden = true; fitCanvas(); };
+      addEventListener('resize', fitCanvas);
+    }
+    let dragging = false, startX = 0, base = 0, rot = 0;
     const apply = (ry: number, rx = 0) => {
       tilt.style.transform = `rotateY(${ry}deg) rotateX(${rx}deg)`;
       floor.style.transform = `scaleX(${1 - Math.abs(ry) / 120})`;
     };
 
-    stage.addEventListener('pointerenter', preload);
+    stage.addEventListener('pointerenter', () => spin?.load());
     stage.addEventListener('pointerdown', (e) => {
-      dragging = true; startX = e.clientX; baseRot = is360 ? frame : rot; preload();
+      dragging = true; if (spin) spin.autoOn = false; startX = e.clientX; base = spin ? spin.target : rot; spin?.load();
       tilt.style.transition = 'none'; stage.setPointerCapture(e.pointerId);
     });
     stage.addEventListener('pointermove', (e) => {
       const r = stage.getBoundingClientRect();
       if (dragging) {
         const dx = e.clientX - startX;
-        if (is360) setFrame(baseRot - Math.round(dx / (r.width / count / 1.2)));
-        else { rot = Math.max(-38, Math.min(38, baseRot + dx / 6)); apply(rot); }
-      } else if (e.pointerType === 'mouse' && !is360) {
+        if (spin) spin.set(base - dx / (r.width / count / 1.1));
+        else { rot = Math.max(-38, Math.min(38, base + dx / 6)); apply(rot); }
+      } else if (e.pointerType === 'mouse' && !spin) {
         const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
         apply(px * 18, -py * 10);
       }
@@ -80,11 +85,11 @@ const swatches = colors.filter((c) => c.image);
     const end = () => {
       if (!dragging) return; dragging = false;
       tilt.style.transition = '';
-      if (!is360) { rot = 0; apply(0); }
+      if (spin) spin.set(Math.round(spin.target)); else { rot = 0; apply(0); }
     };
     stage.addEventListener('pointerup', end);
     stage.addEventListener('pointercancel', end);
-    stage.addEventListener('pointerleave', () => { if (!dragging && !is360) apply(0); });
+    stage.addEventListener('pointerleave', () => { if (!dragging && !spin) apply(0); });
 
     root.querySelectorAll<HTMLButtonElement>('.pv-sw').forEach((b) => b.addEventListener('click', () => {
       root.querySelectorAll('.pv-sw').forEach((x) => x.classList.remove('on')); b.classList.add('on');
@@ -95,10 +100,10 @@ const swatches = colors.filter((c) => c.image);
     }));
 
     // Tự xoay nhẹ một vòng khi xe 360 xuất hiện trên màn hình
-    if (is360 && 'IntersectionObserver' in window) {
+    if (spin && 'IntersectionObserver' in window) {
       const io = new IntersectionObserver((ents) => {
-        if (!ents[0].isIntersecting) return; io.disconnect(); preload();
-        let i = 0; const t = setInterval(() => { if (dragging || ++i > count) return clearInterval(t); setFrame(frame + 1); }, 70);
+        if (!ents[0].isIntersecting) return; io.disconnect(); spin!.load();
+        setTimeout(() => { if (!dragging) spin!.auto(count, 2600); }, 900);
       }, { threshold: 0.5 });
       io.observe(stage);
     }

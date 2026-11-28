@@ -12,6 +12,7 @@ const products = defineCollection({
     gallery: z.array(z.string()).default([]),
     colors: z.array(z.object({ name: z.string(), hex: z.string(), image: z.string().optional() })).default([]),
     frames360: z.string().optional(),
+    frames360Hd: z.string().optional(),
     frameCount: z.number().optional(),
     license: z.boolean().default(true),
     range: z.string().optional(),

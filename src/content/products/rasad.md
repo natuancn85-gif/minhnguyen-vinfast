@@ -9,6 +9,7 @@ colors:
     hex: "#111111"
     image: "https://static-cms-prod.vinfastauto.com/statics/e-scooter/rasad/hinh-anh-vinfast-rasad-360-desktop-01-hq-20261118.webp"
 frames360: "https://static-cms-prod.vinfastauto.com/statics/e-scooter/rasad/hinh-anh-vinfast-rasad-360-mobile-{NN}-20261117.webp"
+frames360Hd: "https://static-cms-prod.vinfastauto.com/statics/e-scooter/rasad/hinh-anh-vinfast-rasad-360-desktop-{NN}-hq-20261118.webp"
 frameCount: 51
 license: true
 trunk: "45 lít"

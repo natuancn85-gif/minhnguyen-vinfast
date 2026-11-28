@@ -43,7 +43,8 @@ label.f{display:block;font-size:10.5px;font-weight:600;letter-spacing:.1em;text-
 .dots{display:flex;gap:6px;justify-content:center}
 .dots button{width:6px;height:6px;border-radius:3px;border:0;background:rgba(16,22,32,.2);cursor:pointer;padding:0;transition:.3s}
 .dots button.on{width:22px;background:var(--blue)}
-.bike-img{aspect-ratio:3/2;object-fit:cover;transform:scale(1.42)}
+.bike-img,.fit{display:block;width:100%;aspect-ratio:3/2;object-fit:contain;transform-origin:0 0;transform:translate(var(--fx,0),var(--fy,0)) scale(var(--fk,1))}
+.bike-img.fitted,.fit.fitted{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .bike-box{overflow:hidden}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

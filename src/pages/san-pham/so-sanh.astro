@@ -25,7 +25,7 @@ const data = Object.fromEntries(products.map((p) => [p.id, { name: `VinFast ${p.
     const sels = [...document.querySelectorAll('.pick select')];
     const draw = () => sels.forEach((s, k) => {
       const d = data[s.value]; const h = document.querySelector(`[data-h="${k}"]`);
-      h.innerHTML = d ? `<a href="${d.url}"><span class="bx"><img src="${d.image}" alt="" width="300" height="200"></span><b></b></a>` : '';
+      h.innerHTML = d ? `<a href="${d.url}"><span class="bx"><img class="bike-img" src="${d.image}" alt="" width="300" height="200"></span><b></b></a>` : '';
       if (d) h.querySelector('b').textContent = d.name;
       document.querySelectorAll(`[data-c^="${k}-"]`).forEach((c) => { const r = Number(c.dataset.c.split('-')[1]); c.textContent = d ? d.rows[r] : ''; });
     });
@@ -39,7 +39,6 @@ const data = Object.fromEntries(products.map((p) => [p.id, { name: `VinFast ${p.
 .cmp th,.cmp td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .cmp tbody th{color:var(--muted);font-weight:500;width:22%}
 .cmp :global(.bx){display:block;overflow:hidden}
-.cmp :global(img){aspect-ratio:3/2;object-fit:cover;transform:scale(1.4)}
 .cmp :global(b){display:block;margin-top:6px;font-size:13px}
 @media (max-width:700px){.pick{grid-template-columns:1fr;padding-left:0}}
 </style>

@@ -16,8 +16,8 @@ const priceNum = d.salePrice ?? d.price ?? 0;
 <style>
 .pc{display:flex;flex-direction:column;gap:6px}
 .pc-img{display:block;border-radius:4px}
-.pc-img img{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.pc:hover .pc-img img{transform:scale(1.5)}
+.pc-img{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.pc:hover .pc-img{transform:translateY(-6px) scale(1.04)}
 .pc h3{margin:8px 0 0;font-size:14px;font-weight:600}
 .pc h3 a:hover{color:var(--blue)}
 .pc-price{font-size:14px}

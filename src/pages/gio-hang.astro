@@ -28,7 +28,6 @@ import s from '../data/settings.json';
 <style>
 .cart-in{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px;align-items:start}
 .row{display:grid;grid-template-columns:120px 1fr auto;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:10px}
-.row img{aspect-ratio:3/2;object-fit:cover;transform:scale(1.4)}
 .row .im{overflow:hidden}
 .row h3{margin:0;font-size:14px}
 .row small{color:var(--muted)}
@@ -49,7 +48,7 @@ import s from '../data/settings.json';
     box.innerHTML = '';
     items.forEach((it: any, k: number) => {
       const r = document.createElement('div'); r.className = 'row';
-      r.innerHTML = `<div class="im"><img alt="" width="120" height="80"></div><div><h3></h3><small></small><div class="price"></div></div><div class="ctl"><button data-a="-1" aria-label="Bớt">−</button><span></span><button data-a="1" aria-label="Thêm">+</button><button data-a="x" aria-label="Xóa">✕</button></div>`;
+      r.innerHTML = `<div class="im"><img class="bike-img" alt="" width="120" height="80"></div><div><h3></h3><small></small><div class="price"></div></div><div class="ctl"><button data-a="-1" aria-label="Bớt">−</button><span></span><button data-a="1" aria-label="Thêm">+</button><button data-a="x" aria-label="Xóa">✕</button></div>`;
       (r.querySelector('img') as HTMLImageElement).src = it.image;
       r.querySelector('h3')!.textContent = it.name;
       r.querySelector('small')!.textContent = 'Màu: ' + it.color;
