@@ -5,7 +5,7 @@ const mem = new Map<string, Promise<Box | null>>();
 
 export function measure(src: string): Promise<Box | null> {
   if (!src) return Promise.resolve(null);
-  const key = 'fit:' + src;
+  const key = 'fit2:' + src;
   try { const c = sessionStorage.getItem(key); if (c) return Promise.resolve(JSON.parse(c)); } catch {}
   if (mem.has(src)) return mem.get(src)!;
   const p = new Promise<Box | null>((res) => {
@@ -21,7 +21,7 @@ export function measure(src: string): Promise<Box | null> {
         const d = ctx.getImageData(0, 0, w, h).data;
         let x0 = w, y0 = h, x1 = -1, y1 = -1;
         for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-          if (d[(y * w + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+          if (d[(y * w + x) * 4 + 3] > 90) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
         }
         const b: Box = x1 < 0 ? { x0: 0, y0: 0, x1: 1, y1: 1, ar: w / h } : { x0: x0 / w, y0: y0 / h, x1: (x1 + 1) / w, y1: (y1 + 1) / h, ar: im.naturalWidth / im.naturalHeight };
         try { sessionStorage.setItem(key, JSON.stringify(b)); } catch {}
