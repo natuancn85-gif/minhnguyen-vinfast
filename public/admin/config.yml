@@ -41,6 +41,7 @@ collections:
           - { label: Tên màu, name: name, widget: string }
           - { label: Mã màu, name: hex, widget: color }
           - { label: "Ảnh xe màu này", name: image, widget: image, required: false }
+          - { label: "Ảnh các góc xe của màu này (vuốt trái, phải để xem)", name: images, widget: list, required: false, field: { label: Ảnh, name: src, widget: image }, hint: "Thêm lần lượt các ảnh chụp xe xoay từ phải qua trái, ví dụ 4 đến 8 góc." }
       - { label: "Cần bằng lái", name: license, widget: boolean, default: true }
       - { label: "Ảnh xoay 360°: đường dẫn mẫu, dùng {NN} cho số khung (01, 02...)", name: frames360, widget: string, required: false, hint: "Ví dụ /images/uploads/rasad-{NN}.webp. Chụp 24 đến 36 ảnh quanh xe, đặt tên theo số thứ tự." }
       - { label: "Ảnh xoay 360° độ nét cao (cho màn hình lớn)", name: frames360Hd, widget: string, required: false, hint: "Như trên nhưng ảnh khổ lớn (rộng khoảng 2000px). Bỏ trống thì dùng ảnh thường." }

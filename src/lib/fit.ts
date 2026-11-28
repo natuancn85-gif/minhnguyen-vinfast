@@ -55,7 +55,8 @@ export function fitImg(img: HTMLImageElement) {
   const src = img.currentSrc || img.src;
   if (!src || img.dataset.fitSrc === src) return;
   img.dataset.fitSrc = src;
-  measure(src).then((b) => { if (b && (img.currentSrc || img.src) === src) applyFit(img, b, Number(img.dataset.pad) || 0.9); });
+  // data-fit-ref: đo theo một ảnh chuẩn (vd. góc nghiêng đầu tiên) để mọi góc xe cùng tỉ lệ
+  measure(img.dataset.fitRef || src).then((b) => { if (b && (img.currentSrc || img.src) === src) applyFit(img, b, Number(img.dataset.pad) || 0.9); });
 }
 
 export function autoFit() {

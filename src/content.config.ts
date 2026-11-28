@@ -10,7 +10,7 @@ const products = defineCollection({
     salePrice: z.number().optional(),
     image: z.string(),
     gallery: z.array(z.string()).default([]),
-    colors: z.array(z.object({ name: z.string(), hex: z.string(), image: z.string().optional() })).default([]),
+    colors: z.array(z.object({ name: z.string(), hex: z.string(), image: z.string().optional(), images: z.array(z.string()).optional() })).default([]),
     frames360: z.string().optional(),
     frames360Hd: z.string().optional(),
     frameCount: z.number().optional(),

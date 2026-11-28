@@ -2,7 +2,6 @@
 import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import LeadForm from '../../components/LeadForm.astro';
-import ProductViewer from '../../components/ProductViewer.astro';
 import { getCollection, render } from 'astro:content';
 import { vnd, priceText } from '../../lib/format';
 import s from '../../data/settings.json';
@@ -18,6 +17,17 @@ const price = d.salePrice ?? d.price;
 const off = d.salePrice && d.price ? Math.round((1 - d.salePrice / d.price) * 100) : 0;
 const others = all.filter((o) => o.id !== p.id).sort((a, b) => a.data.order - b.data.order).slice(0, 8);
 const thumbs = d.colors.filter((c) => c.image).length ? d.colors.filter((c) => c.image) : [{ name: d.name, hex: '#ccc', image: d.image }];
+// Mỗi màu có một dải ảnh các góc xe. Nếu màu chưa có, dùng ảnh chính của màu.
+// Màu đầu của xe có bộ ảnh 360° chính hãng thì tự lấy 8 góc cách đều từ bộ đó.
+const colorSets = thumbs.map((t: any, ci: number) => {
+  let imgs: string[] | undefined = t.images?.length ? t.images : undefined;
+  if (!imgs && ci === 0 && d.frames360Hd && d.frameCount) {
+    const n = d.frameCount;
+    imgs = Array.from({ length: 8 }, (_, k) => d.frames360Hd!.replace('{NN}', String(Math.round((k * n) / 8) + 1).padStart(2, '0')));
+  }
+  return { name: t.name, hex: t.hex, image: t.image, imgs: imgs ?? [t.image] };
+});
+const slides = colorSets.flatMap((c, ci) => c.imgs.map((src: string, ai: number) => ({ src, ci, ai, name: c.name, ref: c.imgs[0] })));
 const highlights = [
   ['Tốc độ tối đa', d.maxSpeed ?? '—'],
   ['Quãng đường', d.range ?? '—'],
@@ -54,14 +64,22 @@ const schema = [
   <section class="container pd" id="mua" data-id={p.id} data-name={`VinFast ${d.name}`} data-price={price ?? 0}>
     <div class="thumbs-wrap">
     <button type="button" class="th-nav" data-dir="-1" aria-label="Ảnh trước">⌃</button>
-    <div class="thumbs" role="listbox" aria-label="Ảnh theo màu">
-      {thumbs.map((t, i) => <button type="button" class:list={['th', { on: i === 0 }]} data-i={i} aria-label={t.name}><span class="bike-box"><img class="bike-img" src={t.image} alt="" loading="lazy" width="300" height="200" /></span></button>)}
+    <div class="thumbs" role="listbox" aria-label="Ảnh theo màu và góc xe">
+      {slides.map((sl, i) => <button type="button" class:list={['th', { on: i === 0 }]} data-s={i} data-c={sl.ci} aria-label={`${sl.name} - góc ${sl.ai + 1}`}><span class="bike-box"><img class="bike-img" src={sl.src} data-fit-ref={sl.ref} alt="" loading="lazy" width="300" height="200" /></span></button>)}
     </div>
     <button type="button" class="th-nav" data-dir="1" aria-label="Ảnh sau">⌄</button>
     </div>
     <div class="stage">
       <div class="ghost" aria-hidden="true">{d.name.toUpperCase()}</div>
-      <ProductViewer name={d.name} image={thumbs[0].image ?? d.image} colors={[]} frames360={d.frames360} frames360Hd={d.frames360Hd} frameCount={d.frameCount} eager />
+      <div class="gal">
+        <div class="gal-track" tabindex="0" aria-label="Vuốt trái, phải để xem các góc xe">
+          {slides.map((sl, i) => <figure class="gal-sl" data-s={i} data-c={sl.ci} hidden={sl.ci !== 0}><img class="bike-img" data-pad="0.92" src={sl.src} data-fit-ref={sl.ref} alt={`Xe máy điện VinFast ${d.name} màu ${sl.name} - góc ${sl.ai + 1}`} width="1200" height="800" loading={i === 0 ? 'eager' : 'lazy'} draggable="false" /></figure>)}
+        </div>
+        <button type="button" class="gal-nav prev" aria-label="Góc trước">‹</button>
+        <button type="button" class="gal-nav next" aria-label="Góc sau">›</button>
+        <div class="gal-dots" aria-hidden="true"></div>
+        <div class="pv-floor"></div>
+      </div>
     </div>
     <div class="buy">
       <ol class="steps"><li class="on">Lựa chọn xe</li><li>Nhập thông tin</li><li>Hoàn tất</li></ol>
@@ -167,6 +185,19 @@ const schema = [
 .th{border:1px solid var(--line);background:#fff;border-radius:4px;padding:2px;cursor:pointer}
 .th.on{border-color:var(--blue)}
 .stage{position:relative;min-width:0}
+.gal{position:relative}
+.gal-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;outline:none;cursor:grab;touch-action:pan-x pan-y}
+.gal-track::-webkit-scrollbar{display:none}
+.gal-sl{flex:0 0 100%;margin:0;scroll-snap-align:center;overflow:hidden}
+.gal-sl[hidden]{display:none!important}
+.gal-sl img{filter:drop-shadow(0 24px 24px rgba(11,42,111,.16));user-select:none;-webkit-user-drag:none}
+.gal-nav{position:absolute;top:45%;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.9);font-size:22px;line-height:1;cursor:pointer;color:var(--ink);display:grid;place-items:center}
+.gal-nav.prev{left:4px}.gal-nav.next{right:4px}
+.gal-nav[disabled]{opacity:.3;cursor:default}
+.gal-dots{display:flex;gap:6px;justify-content:center;margin-top:6px;min-height:6px}
+.gal-dots i{width:6px;height:6px;border-radius:3px;background:rgba(16,22,32,.2);transition:.3s}
+.gal-dots i.on{width:22px;background:var(--blue)}
+.pv-floor{position:absolute;left:14%;right:14%;bottom:22px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.18),transparent);z-index:-1}
 .ghost{position:absolute;top:2%;left:0;right:0;text-align:center;font-size:clamp(40px,6vw,72px);font-weight:600;letter-spacing:.08em;color:rgba(16,22,32,.07);pointer-events:none}
 .buy{background:#fff;border-radius:8px;padding:18px;box-shadow:0 10px 30px rgba(16,22,32,.08);position:sticky;top:calc(var(--header-h) + 16px)}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;margin:0 0 16px;padding:0;font-size:10.5px}
@@ -220,34 +251,63 @@ const schema = [
 .spec th{width:40%;color:var(--muted);font-weight:500}
 .similar{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 72px)/4);gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
 .similar > *{scroll-snap-align:start}
-@media (max-width:1000px){.pd{grid-template-columns:1fr}.thumbs{flex-direction:row;order:2;max-height:none}.thumbs .th{width:72px;flex:none}.buy{position:static}.similar{grid-auto-columns:45%}}
+@media (max-width:1000px){.pd{grid-template-columns:minmax(0,1fr)}.thumbs-wrap{order:2;min-width:0}.th-nav{display:none}.thumbs{flex-direction:row;max-height:none;overflow-x:auto}.stage{order:1}.buy{order:3}.thumbs .th{width:72px;flex:none}.buy{position:static}.similar{grid-auto-columns:45%}}
 @media (max-width:700px){.hl{grid-template-columns:1fr 1fr}.hl-bike{grid-column:1/-1;grid-row:1}.hl-0,.hl-1,.hl-2,.hl-3{grid-row:auto;grid-column:auto;text-align:left}.intro-in{grid-template-columns:1fr}.intro-card{position:static}.tab-p{grid-template-columns:1fr}.similar{grid-auto-columns:70%}}
 </style>
 <script>
   const pd = document.querySelector('.pd') as HTMLElement;
-  const imgs = [...pd.querySelectorAll<HTMLImageElement>('.th img')].map((i) => i.src);
-  const names = [...pd.querySelectorAll<HTMLButtonElement>('.th')].map((b) => b.getAttribute('aria-label')!);
-  const view = pd.querySelector('.pv-img') as HTMLImageElement;
-  const is360 = !!pd.querySelector('.pv.is360');
-  let color = 0;
-  const pick = (i: number) => {
-    color = i;
-    pd.querySelectorAll('.th').forEach((b, k) => b.classList.toggle('on', k === i));
-    pd.querySelectorAll('.sw button').forEach((b, k) => b.classList.toggle('on', k === i));
-    document.getElementById('cname')!.textContent = names[i];
-    const cv = pd.querySelector('.pv-cv') as HTMLCanvasElement | null;
-    if (is360 && cv) {
-      // Màu đầu là bộ ảnh xoay 360°, màu khác hiện ảnh tĩnh
-      if (i === 0) { if (cv.width > 300) { cv.hidden = false; view.hidden = true; } return; }
-      cv.hidden = true; view.hidden = false; view.src = imgs[i]; return;
-    }
-    view.style.opacity = '0'; setTimeout(() => { view.src = imgs[i]; view.onload = () => (view.style.opacity = '1'); }, 150);
+  const names = [...pd.querySelectorAll<HTMLButtonElement>('.sw button')].map((b) => b.getAttribute('aria-label') || b.title);
+  const ths = [...pd.querySelectorAll<HTMLButtonElement>('.th')];
+  const sls = [...pd.querySelectorAll<HTMLElement>('.gal-sl')];
+  const track = pd.querySelector('.gal-track') as HTMLElement;
+  const dots = pd.querySelector('.gal-dots') as HTMLElement;
+  const prev = pd.querySelector('.gal-nav.prev') as HTMLButtonElement, next = pd.querySelector('.gal-nav.next') as HTMLButtonElement;
+  const imgs = names.map((_, c) => (sls.find((x) => Number(x.dataset.c) === c)?.querySelector('img') as HTMLImageElement)?.src);
+  let color = 0, cur = 0;
+  const vis = () => sls.filter((x) => Number(x.dataset.c) === color);
+  const mark = () => {
+    const v = vis(); const k = Math.max(0, v.indexOf(sls[cur]));
+    dots.querySelectorAll('i').forEach((d, j) => d.classList.toggle('on', j === k));
+    prev.disabled = k === 0; next.disabled = k === v.length - 1;
+    prev.hidden = next.hidden = v.length < 2;
+    ths.forEach((t, j) => t.classList.toggle('on', j === cur));
   };
-  document.addEventListener('hero:color', (e) => pick((e as CustomEvent).detail));
-  pd.querySelectorAll<HTMLButtonElement>('.th, .sw button').forEach((b) => b.addEventListener('click', () => pick(Number(b.dataset.i))));
+  const go = (i: number, smooth = true) => {
+    cur = i; const el = sls[i];
+    track.scrollTo({ left: el.offsetLeft - track.offsetLeft, behavior: smooth ? 'smooth' : 'auto' }); mark();
+  };
+  const pick = (c: number, slide?: number) => {
+    if (c !== color) {
+      color = c;
+      sls.forEach((x) => (x.hidden = Number(x.dataset.c) !== c));
+      dots.innerHTML = vis().length > 1 ? vis().map(() => '<i></i>').join('') : '';
+      pd.querySelectorAll('.sw button').forEach((b, k) => b.classList.toggle('on', k === c));
+      document.getElementById('cname')!.textContent = names[c];
+    }
+    go(slide ?? sls.indexOf(vis()[0]), false);
+  };
+  dots.innerHTML = vis().length > 1 ? vis().map(() => '<i></i>').join('') : '';
+  mark();
+  // Vuốt / cuộn ngang: cập nhật ảnh đang xem theo vị trí cuộn
+  let st = 0;
+  track.addEventListener('scroll', () => { clearTimeout(st); st = window.setTimeout(() => {
+    const v = vis(); const k = Math.round(track.scrollLeft / track.clientWidth);
+    if (v[k]) { cur = sls.indexOf(v[k]); mark(); }
+  }, 60); }, { passive: true });
+  const step = (d: number) => { const v = vis(); const k = v.indexOf(sls[cur]) + d; if (v[k]) go(sls.indexOf(v[k])); };
+  prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
+  track.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } });
+  // Kéo bằng chuột trên máy tính
+  let dx = -1, sl0 = 0;
+  track.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; dx = e.clientX; sl0 = track.scrollLeft; track.style.scrollSnapType = 'none'; track.style.scrollBehavior = 'auto'; });
+  addEventListener('pointermove', (e) => { if (dx < 0) return; track.scrollLeft = sl0 - (e.clientX - dx); });
+  addEventListener('pointerup', (e) => { if (dx < 0) return; const moved = e.clientX - dx; dx = -1; track.style.scrollSnapType = ''; track.style.scrollBehavior = '';
+    if (Math.abs(moved) > 40) step(moved < 0 ? 1 : -1); else go(cur); });
+  ths.forEach((t, j) => t.addEventListener('click', () => pick(Number(t.dataset.c), j)));
+  pd.querySelectorAll<HTMLButtonElement>('.sw button').forEach((b) => b.addEventListener('click', () => pick(Number(b.dataset.i))));
   pd.querySelectorAll<HTMLButtonElement>('.th-nav').forEach((b) => b.addEventListener('click', () => {
-    const n = imgs.length; pick((color + Number(b.dataset.dir) + n) % n);
-    pd.querySelector('.th.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const j = (cur + Number(b.dataset.dir) + ths.length) % ths.length; pick(Number(ths[j].dataset.c), j);
+    ths[j].scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }));
   const gifts = () => [...pd.querySelectorAll<HTMLInputElement>('input[name=qua]:checked')].map((i) => i.value);
   pd.querySelectorAll('input[name=qua]').forEach((i) => i.addEventListener('change', () => { document.getElementById('gift-n')!.textContent = `Đã chọn ${gifts().length}/3`; }));
