@@ -63,7 +63,7 @@ export class Spin {
     this.draw();
     this.raf = this.cur !== this.target ? requestAnimationFrame(this.tick) : 0;
   };
-  // Vẽ khung hiện tại, hòa trộn với khung kế tiếp theo phần lẻ để chuyển động mượt
+  // Vẽ khung gần nhất (không hòa trộn để ảnh luôn sắc nét)
   key = '';
   nearest(f: number) {
     for (let r = 0; r <= this.count / 2; r++) {
@@ -73,21 +73,14 @@ export class Spin {
     return -1;
   }
   draw() {
-    const base = Math.floor(this.cur), t = this.cur - base;
-    const a = this.nearest(base);
+    const a = this.nearest(Math.round(this.cur));
     if (a < 0) return;
-    const b = this.ok[this.mod(base + 1)] ? this.mod(base + 1) : a;
-    // Giữ khung lâu, chỉ hòa trộn nhanh ở cuối để không bị bóng mờ
-    const x = Math.min(1, Math.max(0, (t - 0.55) / 0.45)), al = x * x * (3 - 2 * x);
-    const k = `${a}|${b}|${b === a ? 0 : Math.round(al * 20)}`;
+    const k = String(a);
     if (k === this.key) return;
     this.key = k;
     const { width: w, height: h } = this.canvas;
-    const ctx = this.ctx;
-    ctx.clearRect(0, 0, w, h);
-    ctx.globalAlpha = 1;
-    ctx.drawImage(this.imgs[a]!, 0, 0, w, h);
-    if (b !== a && al > 0.03) { ctx.globalAlpha = al; ctx.drawImage(this.imgs[b]!, 0, 0, w, h); ctx.globalAlpha = 1; }
+    this.ctx.clearRect(0, 0, w, h);
+    this.ctx.drawImage(this.imgs[a]!, 0, 0, w, h);
     this.drawn = a;
   }
 }
