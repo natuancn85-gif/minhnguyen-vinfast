@@ -1,4 +1,5 @@
 /* Bố cục: nền xám giấy, khối tối "night", chữ Inter, nút chữ nhật tối; theo phong cách trang mẫu */
+[hidden]{display:none!important}
 :root{
   --paper:#F1F3F5; --paper-2:#E4E8ED; --white:#fff; --night:#0F1721; --night-2:#16202D;
   --ink:#101620; --ink-2:#3E4653; --muted:#4D5665; --soft:#8590A0; --line:rgba(16,22,32,.12); --line-dark:rgba(255,255,255,.12);
