@@ -1,112 +1,353 @@
 ---
 import Base from '../layouts/Base.astro';
-import TrustBar from '../components/TrustBar.astro';
 import ProductCard from '../components/ProductCard.astro';
-import NewsCard from '../components/NewsCard.astro';
 import LeadForm from '../components/LeadForm.astro';
-import Faq from '../components/Faq.astro';
 import { getCollection } from 'astro:content';
 import { faqSchema } from '../lib/faq';
-import ProductViewer from '../components/ProductViewer.astro';
+import { vnd, priceText, fmtDate } from '../lib/format';
 import s from '../data/settings.json';
 
 const products = (await getCollection('products', (p) => p.data.published)).sort((a, b) => a.data.order - b.data.order);
-const best = products.filter((p) => p.data.bestseller && !p.data.frames360);
-const featured = products.find((p) => p.data.frames360) ?? products[0];
+const hero = products.find((p) => p.id === s.heroProduct && p.data.frames360) ?? products.find((p) => p.data.frames360) ?? products[0];
 const swap = products.filter((p) => p.data.category === 'doi-pin');
-const news = (await getCollection('news', (n) => n.data.published)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
-const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const grid = products.filter((p) => p.id !== hero.id).slice(0, 12);
+const news = (await getCollection('news', (n) => n.data.published)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 6);
+const h = hero.data;
+const frameUrl = h.frames360 ? h.frames360.replace('{NN}', '01') : h.image;
 ---
-<Base title={`Xe máy điện VinFast chính hãng tại Hòa Bình - Giá tốt, trả góp 0đ | ${s.siteName}`}
-  description="Minh Nguyễn VinFast - đại lý xe máy điện VinFast chính hãng tại 211 Cù Chính Lan, TP. Hòa Bình. Bảng giá mới nhất, trả góp 0 đồng, lái thử miễn phí, giao xe tận nhà. Hotline 083.826.6655."
+<Base overlay title={`Xe máy điện VinFast chính hãng tại Hòa Bình - Giá & ưu đãi mới nhất | ${s.siteName}`}
+  description={`${s.siteName} - đại lý xe máy điện VinFast chính hãng tại ${s.address}. Bảng giá mới nhất, trả góp 0 đồng, lái thử miễn phí, giao xe tận nhà. Hotline ${s.hotlineDisplay}.`}
   schema={[await faqSchema()]}>
-  <section class="hero">
-    <div class="container hero-in">
-      <div class="hero-text">
-        <span class="eyebrow">Đại lý ủy quyền VinFast</span>
-        <h1>{s.heroTitle}</h1>
-        <p>{s.heroText}</p>
-        <div class="hero-btns">
-          <a href="/san-pham/" class="btn btn-light">Khám phá dòng xe</a>
-          <a href={`tel:${s.hotline}`} class="btn btn-outline hero-call">📞 Gọi {s.hotlineDisplay}</a>
+
+  <!-- 1. Hero xoay 360° theo cuộn trang -->
+  <section class="hero" id="hero" data-frames={h.frames360} data-count={h.frameCount ?? 0}>
+    <div class="hero-sticky">
+      <div class="hero-head">
+        <span class="eyebrow">{s.heroEyebrow}</span>
+        <h1>{s.heroTitle}<span>{s.heroSubtitle}</span></h1>
+      </div>
+      <div class="hero-bike" aria-label="Kéo để xoay xe 360 độ">
+        <img id="hero-img" src={frameUrl} alt={`Xe máy điện VinFast ${h.name}`} width="772" height="414" fetchpriority="high" draggable="false" />
+      </div>
+      <div class="hero-bl">
+        <div class="phase p1">
+          <i class="rule"></i>
+          <p>{s.heroText}</p>
+          <div class="hero-btns">
+            <a href="/san-pham/" class="btn btn-dark">Khám phá dòng xe</a>
+            <a href={`tel:${s.hotline}`} class="btn btn-line">Gọi {s.hotlineDisplay}</a>
+          </div>
         </div>
-        <div class="hero-stats">{s.stats.slice(0, 3).map((st) => <div><strong>{st.value}</strong><span>{st.label}</span></div>)}</div>
+        <div class="phase p2">
+          <h2>{s.hero360Title}</h2>
+          <p>{s.hero360Text}</p>
+          <i class="rule wide"></i>
+          <strong>VinFast {h.name}</strong>
+          <span class="muted">Giá từ {priceText(h)}</span>
+          <a href={`/san-pham/${hero.id}/`} class="more">Xem chi tiết xe →</a>
+        </div>
       </div>
-      <div class="hero-img">
-        <ProductViewer name={featured.data.name} image={featured.data.image} colors={featured.data.colors} frames360={featured.data.frames360} frameCount={featured.data.frameCount} dark eager />
-        <a href={`/san-pham/${featured.id}/`} class="hero-tag">VinFast {featured.data.name} · Xem chi tiết →</a>
+      <div class="hero-scroll" aria-hidden="true">CUỘN<i></i></div>
+      <div class="hero-br">
+        <span class="lbl">MÀU SƠN</span>
+        <div class="sw">{h.colors.map((c, i) => <span class:list={[{ on: i === 0 }]} style={`background:${c.hex}`} title={c.name}></span>)}</div>
+        <small>{h.colors[0]?.name}</small>
       </div>
     </div>
   </section>
-  <TrustBar />
 
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <div><span class="eyebrow">Được chọn nhiều nhất</span><h2>Sản phẩm bán chạy</h2></div>
-        <a href="/san-pham/" class="btn btn-outline">Xem tất cả xe</a>
-      </div>
-      <div class="grid grid-3">{best.map((p) => <ProductCard p={p} />)}</div>
+  <!-- 2. Dải cam kết chạy ngang -->
+  <div class="marquee bg-night" aria-label="Cam kết của cửa hàng">
+    <div class="mq-track">{[0, 1].map(() => s.marquee.map((m) => <span>{m}<i>✦</i></span>))}</div>
+  </div>
+
+  <!-- 3. Banner khuyến mãi -->
+  <section class="banners" data-carousel data-auto="5000">
+    <div class="bn-track" data-track>
+      {s.banners.map((b) => <a href={b.link} class="bn-slide" data-slide><img src={b.image} alt={b.alt} loading="lazy" width="1920" height="720" /></a>)}
     </div>
+    <div class="dots bn-dots" data-dots></div>
   </section>
 
+  <!-- 4. Xe đổi pin -->
   {swap.length > 0 && (
-    <section class="section soft">
-      <div class="container">
-        <div class="section-head"><div><span class="eyebrow">Đổi pin trong vài phút</span><h2>Dòng xe đổi pin</h2><p>Không cần chờ sạc, đổi pin tại trạm và đi tiếp.</p></div></div>
-        <div class="grid grid-3">{swap.map((p) => <ProductCard p={p} />)}</div>
+    <section class="swap bg-paper-2 section" data-carousel data-auto="6000">
+      <h2 class="sec-title">{s.swapTitle}</h2>
+      <div class="container swap-wrap">
+        <button class="arrow-btn sw-prev" data-prev aria-label="Xe trước">‹</button>
+        <div class="swap-track" data-track>
+          {swap.map((p) => (
+            <div class="swap-slide" data-slide>
+              <div class="swap-name" aria-hidden="true">{p.data.name.toUpperCase()}</div>
+              <div class="bike-box swap-img"><img class="bike-img" src={p.data.image} alt={`VinFast ${p.data.name}`} loading="lazy" width="1200" height="800" /></div>
+              <div class="swap-specs">
+                <div><small>Tốc độ tối đa</small><b>{p.data.maxSpeed ?? '—'}</b></div>
+                <div><small>Công suất tối đa</small><b>{p.data.power ?? '—'}</b></div>
+                <div><small>Giá từ</small><b class="price">{priceText(p.data)}</b></div>
+              </div>
+              <div class="swap-btns">
+                <a href={`/san-pham/${p.id}/#mua`} class="btn btn-dark">Mua xe</a>
+                <a href={`/san-pham/${p.id}/`} class="btn btn-line">Xem chi tiết</a>
+              </div>
+            </div>
+          ))}
+        </div>
+        <button class="arrow-btn sw-next" data-next aria-label="Xe tiếp theo">›</button>
       </div>
+      <div class="dots" data-dots></div>
     </section>
   )}
 
-  <section class="section">
-    <div class="container">
-      <div class="section-head"><div><span class="eyebrow">Dịch vụ tại cửa hàng</span><h2>Mua xe dễ dàng tại Minh Nguyễn VinFast</h2></div></div>
-      <div class="grid grid-4">
-        {services.map((sv) => <div class="svc"><span>{sv.data.icon}</span><h3>{sv.data.title}</h3><p>{sv.data.summary}</p></div>)}
+  <!-- 5. Sản phẩm bán chạy -->
+  <section class="section bg-paper">
+    <h2 class="sec-title">Sản phẩm bán chạy</h2>
+    <div class="container best">{grid.map((p) => <ProductCard p={p} />)}</div>
+    <div class="center"><a href="/san-pham/" class="btn btn-line">Xem tất cả {products.length} mẫu xe</a></div>
+  </section>
+
+  <!-- 6. Bộ sưu tập -->
+  <section class="section bg-paper-2 coll" data-carousel data-auto="4500" data-center>
+    <h2 class="sec-title normal">{s.collectionTitle}</h2>
+    <div class="coll-wrap">
+      <button class="arrow-btn c-prev" data-prev aria-label="Ảnh trước">‹</button>
+      <div class="coll-track" data-track>
+        {s.collection.map((c) => <figure class="coll-slide" data-slide><img src={c.image} alt={c.alt} loading="lazy" width="900" height="900" /></figure>)}
+      </div>
+      <button class="arrow-btn c-next" data-next aria-label="Ảnh tiếp">›</button>
+    </div>
+    <p class="center coll-cap"><a href="/san-pham/">Xem toàn bộ {products.length} mẫu xe</a></p>
+  </section>
+
+  <!-- 7. Tính năng nổi bật (nền tối) -->
+  <section class="feat bg-night section" id="feat">
+    <div class="container feat-in">
+      <div class="feat-l">
+        <div class="feat-tabs" role="tablist">
+          {s.features.map((f, i) => <button role="tab" type="button" class:list={[{ on: i === 0 }]} data-i={i} aria-selected={i === 0 ? 'true' : 'false'}>{String(i + 1).padStart(2, '0')}</button>)}
+        </div>
+        {s.features.map((f, i) => (
+          <div class="feat-txt" data-panel={i} hidden={i !== 0}>
+            <h2>{f.title}</h2>
+            <p>{f.text}</p>
+            <div class="feat-stat"><b>{f.stat}</b><small>{f.statLabel}</small></div>
+          </div>
+        ))}
+      </div>
+      <div class="feat-r">
+        {s.features.map((f, i) => <img data-panel={i} hidden={i !== 0} src={f.image} alt={f.title} loading="lazy" width="1200" height="800" />)}
       </div>
     </div>
   </section>
 
-  <section class="stats">
-    <div class="container stats-in">{s.stats.map((st) => <div><strong>{st.value}</strong><span>{st.label}</span></div>)}</div>
+  <!-- 8. Tin tức & cẩm nang -->
+  <section class="section bg-paper news" data-carousel>
+    <h2 class="sec-title">Tin tức & cẩm nang</h2>
+    <div class="container news-wrap">
+      <button class="arrow-btn n-prev" data-prev aria-label="Bài trước">‹</button>
+      <div class="news-track" data-track>
+        {news.map((n) => (
+          <article class="nc" data-slide>
+            <a href={`/tin-tuc/${n.id}/`} class="nc-img"><img src={n.data.image} alt={n.data.title} loading="lazy" width="600" height="380" /></a>
+            <time datetime={n.data.date.toISOString()}>{fmtDate(n.data.date)}</time>
+            <div class="nc-tags">{n.data.category.map((c) => <span class="tag">{c}</span>)}</div>
+            <h3><a href={`/tin-tuc/${n.id}/`}>{n.data.title}</a></h3>
+          </article>
+        ))}
+      </div>
+      <button class="arrow-btn n-next" data-next aria-label="Bài tiếp">›</button>
+    </div>
+    <p class="center"><a href="/tin-tuc/" class="all-link">Xem tất cả bài viết</a></p>
   </section>
 
-  <section class="section">
-    <div class="container">
-      <div class="section-head"><div><span class="eyebrow">Cẩm nang</span><h2>Tin tức & kinh nghiệm</h2></div><a href="/tin-tuc/" class="btn btn-outline">Xem tất cả</a></div>
-      <div class="grid grid-3">{news.map((n) => <NewsCard n={n} />)}</div>
+  <!-- 9. Số liệu -->
+  <section class="stats" style={`--bg:url('${s.statsBg}')`}>
+    <div class="container stats-in">
+      {s.stats.map((st) => <div><small>{st.label}</small><b data-count={st.value.replace(/\D/g, '')}>{st.value}</b></div>)}
     </div>
   </section>
 
-  <section class="section soft">
-    <div class="container">
-      <div class="section-head"><div><span class="eyebrow">Hỏi đáp</span><h2>Câu hỏi thường gặp</h2></div></div>
-      <Faq />
-    </div>
-  </section>
-
+  <!-- 10. Đăng ký tư vấn -->
   <LeadForm />
 </Base>
+
 <style>
-.hero{background:radial-gradient(1200px 500px at 80% 0%,#2f7bff 0%,transparent 60%),linear-gradient(135deg,var(--navy) 0%,var(--blue-dark) 55%,var(--blue) 100%);color:#fff;padding:64px 0 96px;overflow:hidden}
-.hero-in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:center}
-.hero .eyebrow{color:var(--mint)}
-.hero h1{font-size:clamp(32px,5vw,56px);line-height:1.1;margin:10px 0 16px}
-.hero p{font-size:18px;opacity:.92;max-width:540px}
-.hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0}
-.hero-call{border-color:#fff;color:#fff}
-.hero-call:hover{background:#fff;color:var(--navy)}
-.hero-stats{display:flex;gap:32px;flex-wrap:wrap}
-.hero-stats strong{display:block;font-size:28px;color:var(--mint)}
-.hero-stats span{font-size:14px;opacity:.85}
-.hero-tag{display:block;text-align:center;margin-top:8px;font-weight:700;color:var(--mint)}
-.svc{background:var(--soft);border-radius:var(--radius);padding:26px}
-.svc span{font-size:34px}
-.svc h3{margin:10px 0 6px;color:var(--navy)}
-.svc p{margin:0;color:var(--muted)}
-.stats{background:var(--navy);color:#fff;padding:48px 0}
-.stats-in{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center}
-.stats strong{display:block;font-size:clamp(28px,4vw,42px);color:var(--mint)}
-@media (max-width:860px){.hero-in{grid-template-columns:minmax(0,1fr)}.hero-img{width:100%;max-width:520px;margin:auto}.stats-in{grid-template-columns:1fr 1fr}}
+/* Hero */
+.hero{position:relative;height:230svh;background:radial-gradient(70% 55% at 50% 45%,#ffffff 0%,#E9EEF3 55%,#DDE4EB 100%)}
+.hero-sticky{position:sticky;top:0;height:100svh;overflow:hidden}
+.hero-head{position:absolute;top:calc(var(--header-h) + 3vh);left:0;right:0;text-align:center;z-index:2;transition:opacity .2s;padding:0 16px}
+.hero-head .eyebrow{font-size:10.5px}
+.hero h1{margin:14px 0 0;font-size:clamp(34px,5.4vw,64px);font-weight:500;line-height:1.08;letter-spacing:-.01em}
+.hero h1 span{display:block;color:#A7B0BC;font-weight:400}
+.hero-bike{position:absolute;inset:18vh 0 6vh;display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none}
+.hero-bike:active{cursor:grabbing}
+.hero-bike img{width:min(1100px,96vw);height:auto;transform:translateY(var(--ty,6vh)) scale(var(--sc,1));transition:transform .15s linear;filter:drop-shadow(0 30px 30px rgba(16,22,32,.15));pointer-events:none}
+.hero-bl{position:absolute;left:max(24px,calc((100vw - 1200px)/2));bottom:5vh;width:min(340px,80vw);z-index:3;font-size:12.5px;color:var(--ink-2)}
+.phase{transition:opacity .35s,transform .35s}
+.p2{position:absolute;left:0;bottom:0;opacity:0;transform:translateY(12px);pointer-events:none}
+.hero.ph2 .p1{opacity:0;transform:translateY(-12px);pointer-events:none}
+.hero.ph2 .p2{opacity:1;transform:none;pointer-events:auto}
+.rule{display:block;width:40px;height:1px;background:var(--blue);margin-bottom:10px}
+.rule.wide{width:100%;background:var(--line);margin:12px 0}
+.p2 h2{font-size:20px;font-weight:500;color:var(--ink);margin:0 0 6px}
+.p2 strong{display:block;color:var(--ink);font-size:13px}
+.muted{color:var(--muted);font-size:12px}
+.more{display:block;color:var(--blue);font-weight:600;margin-top:6px}
+.hero-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hero-btns .btn{height:36px;font-size:12px;padding:0 14px}
+.hero-scroll{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);font-size:10px;letter-spacing:.2em;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2}
+.hero-scroll i{width:1px;height:34px;background:linear-gradient(var(--muted),transparent)}
+.hero-br{position:absolute;right:max(24px,calc((100vw - 1200px)/2));bottom:5vh;z-index:3;display:grid;grid-template-columns:auto auto;gap:6px 18px;align-items:center;font-size:10px;letter-spacing:.14em;color:var(--muted)}
+.hero-br .sw{grid-column:1/-1;display:flex;gap:8px;order:3}
+.hero-br small{text-align:right;letter-spacing:0}
+.sw span{width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 1px var(--line);border:3px solid #fff}
+.sw span.on{box-shadow:0 0 0 2px var(--ink)}
+@media (max-width:760px){.hero{height:200svh}.hero-bike{inset:24vh 0 22vh}.hero-scroll{display:none}.hero-br{bottom:auto;top:calc(var(--header-h) + 200px);right:16px}.hero-bl{left:16px;bottom:3vh}}
+/* Marquee */
+.marquee{overflow:hidden;white-space:nowrap;font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:10px 0}
+.mq-track{display:inline-flex;animation:mq 40s linear infinite}
+.mq-track span{padding:0 18px;color:#D5DCE4}
+.mq-track i{font-style:normal;color:var(--sky);margin-left:36px}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* Carousels chung */
+[data-track]{display:flex;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+[data-slide]{flex:0 0 100%;min-width:0}
+/* Banner */
+.banners{position:relative;overflow:hidden;background:var(--paper)}
+.bn-slide img{width:100%;aspect-ratio:1920/720;object-fit:cover}
+.bn-dots{position:absolute;left:0;right:0;bottom:14px}
+.bn-dots button{background:rgba(255,255,255,.6)}
+/* Xe đổi pin */
+.swap-wrap{position:relative;overflow:hidden}
+.swap-slide{position:relative;text-align:center;padding:0 60px}
+.swap-name{position:absolute;top:0;left:0;right:0;font-size:clamp(56px,10vw,140px);font-weight:300;letter-spacing:.12em;color:rgba(16,22,32,.12);line-height:1;pointer-events:none}
+.swap-img{max-width:640px;margin:20px auto 0;position:relative}
+.swap-specs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin-top:10px;padding-top:14px;max-width:1000px;margin-inline:auto}
+.swap-specs small{display:block;font-size:11px;color:var(--muted)}
+.swap-specs b{font-weight:600;font-size:14px}
+.swap-btns{display:flex;gap:12px;justify-content:center;margin:22px 0 18px}
+.swap-btns .btn{min-width:120px}
+.sw-prev,.sw-next{position:absolute;top:45%;z-index:2}
+.sw-prev{left:0}.sw-next{right:0}
+/* Lưới sản phẩm */
+.best{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 32px}
+.center{text-align:center;margin-top:36px}
+@media (max-width:900px){.best{grid-template-columns:repeat(2,1fr);gap:28px 16px}}
+/* Bộ sưu tập */
+.coll-wrap{position:relative;overflow:hidden;max-width:1100px;margin:auto}
+.coll-track{align-items:center}
+.coll-slide{flex:0 0 33.333%;margin:0;padding:0 12px;transition:transform .6s,opacity .6s;opacity:.55;transform:scale(.82)}
+.coll-slide.is-center{opacity:1;transform:scale(1)}
+.coll-slide img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:4px;box-shadow:0 10px 30px rgba(16,22,32,.12)}
+.c-prev,.c-next{position:absolute;top:50%;transform:translateY(-50%);z-index:2}
+.c-prev{left:8px}.c-next{right:8px}
+.coll-cap{font-size:12px;color:var(--muted);margin-top:18px}
+@media (max-width:700px){.coll-slide{flex-basis:80%}}
+/* Tính năng */
+.feat{background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:48px 48px}
+.feat-in{display:grid;grid-template-columns:1fr 1.3fr;gap:40px;align-items:center}
+.feat-tabs{display:flex;gap:22px;margin-bottom:18px}
+.feat-tabs button{background:none;border:0;border-bottom:1px solid transparent;color:#5E6B7C;font-size:24px;font-weight:300;cursor:pointer;padding:2px 0}
+.feat-tabs button.on{color:var(--sky);border-color:var(--sky)}
+.feat h2{font-size:clamp(24px,3vw,32px);font-weight:500;margin:0 0 10px}
+.feat p{color:#AEB8C5;max-width:380px;font-size:14px}
+.feat-stat{display:flex;align-items:baseline;gap:10px;margin-top:16px}
+.feat-stat b{font-size:34px;font-weight:300;color:var(--sky)}
+.feat-stat small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8592A3}
+.feat-r img{width:100%;border-radius:6px;aspect-ratio:3/2;object-fit:cover}
+@media (max-width:820px){.feat-in{grid-template-columns:1fr}}
+/* Tin tức */
+.news-wrap{position:relative;overflow:hidden}
+.news-track{gap:0}
+.nc{flex:0 0 33.333%;padding:0 12px}
+.nc-img img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:4px}
+.nc time{display:inline-block;font-size:11px;color:var(--muted);border:1px solid var(--line);padding:1px 6px;margin:10px 0 6px;border-radius:2px}
+.nc-tags{display:flex;gap:4px;flex-wrap:wrap}
+.nc h3{font-size:14px;font-weight:600;margin:8px 0 0;line-height:1.4}
+.nc h3 a:hover{color:var(--blue)}
+.n-prev,.n-next{position:absolute;top:28%;z-index:2}
+.n-prev{left:0}.n-next{right:0}
+.all-link{font-size:12px;color:var(--muted)}
+@media (max-width:820px){.nc{flex-basis:85%}}
+/* Số liệu */
+.stats{position:relative;padding:110px 0 60px;background:linear-gradient(180deg,rgba(15,23,33,.15),rgba(15,23,33,.75)),var(--bg) center/cover no-repeat;color:#fff}
+.stats-in{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:20px}
+.stats small{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+.stats b{display:block;font-size:clamp(36px,5vw,56px);font-weight:300;font-variant-numeric:tabular-nums}
 </style>
+
+<script>
+  // Hero: xoay 360° theo cuộn và kéo
+  const hero = document.getElementById('hero') as HTMLElement;
+  const img = document.getElementById('hero-img') as HTMLImageElement;
+  const tpl = hero.dataset.frames; const count = Number(hero.dataset.count || 0);
+  const head = hero.querySelector('.hero-head') as HTMLElement;
+  const url = (i: number) => tpl!.replace('{NN}', String(i + 1).padStart(2, '0'));
+  let dragOffset = 0, lastFrame = -1;
+  if (tpl && count > 1) {
+    const cache: HTMLImageElement[] = [];
+    const preload = () => { if (cache.length) return; for (let i = 0; i < count; i++) { const im = new Image(); im.src = url(i); cache.push(im); } };
+    setTimeout(preload, 600);
+    const progress = () => { const r = hero.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
+    const render = () => {
+      const p = progress();
+      const f = (((Math.round(p * count) + dragOffset) % count) + count) % count;
+      if (f !== lastFrame) { img.src = url(f); lastFrame = f; }
+      head.style.opacity = String(Math.max(0, 1 - p * 3.2));
+      hero.style.setProperty('--sc', String(1 + p * 0.22));
+      hero.style.setProperty('--ty', `${6 - p * 10}vh`);
+      hero.classList.toggle('ph2', p > 0.28);
+    };
+    addEventListener('scroll', () => requestAnimationFrame(render), { passive: true });
+    const bike = hero.querySelector('.hero-bike') as HTMLElement;
+    let down = false, sx = 0, base = 0;
+    bike.addEventListener('pointerdown', (e) => { down = true; sx = e.clientX; base = dragOffset; preload(); bike.setPointerCapture(e.pointerId); });
+    bike.addEventListener('pointermove', (e) => { if (!down) return; dragOffset = base - Math.round((e.clientX - sx) / 12); render(); });
+    bike.addEventListener('pointerup', () => (down = false));
+    bike.addEventListener('pointercancel', () => (down = false));
+    render();
+  }
+
+  // Carousel dùng chung
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector('[data-track]') as HTMLElement;
+    const slides = [...track.querySelectorAll<HTMLElement>('[data-slide]')];
+    const dotsEl = root.querySelector('[data-dots]');
+    const center = root.hasAttribute('data-center');
+    const perView = () => Math.max(1, Math.round(track.clientWidth / (slides[0]?.offsetWidth || 1)));
+    let i = 0;
+    const maxI = () => center ? slides.length - 1 : Math.max(0, slides.length - perView());
+    const go = (n: number) => {
+      const m = maxI(); i = n < 0 ? m : n > m ? 0 : n;
+      const w = slides[0].offsetWidth;
+      const shift = center ? i * w - (track.clientWidth - w) / 2 : i * w;
+      track.style.transform = `translateX(${-shift}px)`;
+      slides.forEach((s, k) => s.classList.toggle('is-center', k === i));
+      dotsEl?.querySelectorAll('button').forEach((d, k) => d.classList.toggle('on', k === i));
+    };
+    if (dotsEl) for (let k = 0; k <= maxI(); k++) { const b = document.createElement('button'); b.type = 'button'; b.ariaLabel = `Trang ${k + 1}`; b.onclick = () => go(k); dotsEl.appendChild(b); }
+    root.querySelector('[data-prev]')?.addEventListener('click', () => go(i - 1));
+    root.querySelector('[data-next]')?.addEventListener('click', () => go(i + 1));
+    let sx = 0; track.addEventListener('touchstart', (e) => (sx = e.touches[0].clientX), { passive: true });
+    track.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); });
+    const auto = Number(root.dataset.auto || 0);
+    if (auto) { let t = setInterval(() => go(i + 1), auto); root.addEventListener('pointerenter', () => clearInterval(t)); root.addEventListener('pointerleave', () => (t = setInterval(() => go(i + 1), auto))); }
+    addEventListener('resize', () => go(i));
+    go(center ? Math.min(1, slides.length - 1) : 0);
+  });
+
+  // Tab tính năng
+  const feat = document.getElementById('feat')!;
+  const tabs = [...feat.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  let fi = 0;
+  const show = (n: number) => { fi = n; tabs.forEach((t, k) => { t.classList.toggle('on', k === n); t.setAttribute('aria-selected', String(k === n)); }); feat.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== String(n))); };
+  tabs.forEach((t, k) => t.addEventListener('click', () => show(k)));
+  setInterval(() => show((fi + 1) % tabs.length), 7000);
+
+  // Đếm số
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    const el = e.target as HTMLElement; const end = Number(el.dataset.count); const txt = el.textContent || ''; if (!end) return;
+    const t0 = performance.now(); const step = (t: number) => { const k = Math.min(1, (t - t0) / 1400); el.textContent = txt.replace(/\d[\d.]*/, Math.round(end * k).toLocaleString('vi-VN')); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+  }), { threshold: 0.6 });
+  document.querySelectorAll('[data-count]').forEach((el) => io.observe(el));
+</script>

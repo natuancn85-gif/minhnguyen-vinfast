@@ -3,39 +3,118 @@ import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import LeadForm from '../../components/LeadForm.astro';
 import { getCollection } from 'astro:content';
-import { priceText } from '../../lib/format';
 const products = (await getCollection('products', (p) => p.data.published)).sort((a, b) => a.data.order - b.data.order);
-const groups = [['pin-roi', 'Xe máy điện pin rời'], ['doi-pin', 'Xe máy điện đổi pin']] as const;
+const colorSet = new Map<string, string>();
+const family = (n: string) => n.split(' ')[0];
+products.forEach((p) => p.data.colors.forEach((c) => { const k = family(c.name); if (!colorSet.has(k)) colorSet.set(k, c.hex); }));
+const maxPrice = Math.max(...products.map((p) => p.data.salePrice ?? p.data.price ?? 0));
+const banner = products.find((p) => p.id === 'feliz-2027')?.data.image ?? products[0].data.image;
 const list = {
   '@context': 'https://schema.org', '@type': 'ItemList', name: 'Bảng giá xe máy điện VinFast',
   itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(`/san-pham/${p.id}/`, Astro.site).href, name: `VinFast ${p.data.name}` })),
 };
 ---
-<Base title="Bảng giá xe máy điện VinFast mới nhất tại Hòa Bình" description="Bảng giá các mẫu xe máy điện VinFast: Rasad, Evo Grand, Feliz 2027, Viper, Kinet, Kyo, Evo, Flazz. Giá tốt, trả góp 0 đồng tại Minh Nguyễn VinFast, TP. Hòa Bình." schema={[list]}>
-  <section class="page-hero"><div class="container"><h1>Xe máy điện VinFast</h1><p>Bảng giá và thông số các mẫu xe đang bán tại Minh Nguyễn VinFast.</p></div></section>
-  {groups.map(([key, label]) => {
-    const items = products.filter((p) => p.data.category === key);
-    return items.length > 0 && (
-      <section class="section"><div class="container">
-        <div class="section-head"><h2>{label}</h2></div>
-        <div class="grid grid-3">{items.map((p) => <ProductCard p={p} />)}</div>
-      </div></section>
-    );
-  })}
-  <section class="section soft"><div class="container">
-    <div class="section-head"><h2>Bảng giá tóm tắt</h2></div>
-    <div class="tbl-wrap"><table class="tbl">
-      <thead><tr><th>Mẫu xe</th><th>Quãng đường</th><th>Tốc độ tối đa</th><th>Bằng lái</th><th>Giá bán</th></tr></thead>
-      <tbody>{products.map((p) => <tr><td><a href={`/san-pham/${p.id}/`}>VinFast {p.data.name}</a></td><td>{p.data.range}</td><td>{p.data.maxSpeed}</td><td>{p.data.license ? 'Cần' : 'Không cần'}</td><td class="price">{priceText(p.data)}</td></tr>)}</tbody>
-    </table></div>
-  </div></section>
+<Base title="Bảng giá xe máy điện VinFast mới nhất tại Hòa Bình" description="Toàn bộ dải xe máy điện VinFast chính hãng: Rasad, Evo Grand, Feliz 2027, Viper, Kinet, Kyo, Evo, Flazz, Zgoo. Lọc theo giá, màu, loại pin. Trả góp 0 đồng tại Minh Nguyễn VinFast." schema={[list]}>
+  <section class="sp-hero" style={`--bg:url('${banner}')`}>
+    <div class="container">
+      <h1>SẢN PHẨM</h1>
+      <p>Toàn bộ dải xe điện VinFast chính hãng đang phân phối tại Minh Nguyễn VinFast.</p>
+      <label class="search"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="Tìm tên xe, dòng xe..." aria-label="Tìm xe" /></label>
+    </div>
+  </section>
+  <div class="toolbar">
+    <div class="container tb-in">
+      <button type="button" id="toggle-f" class="tb-btn">Ẩn bộ lọc ☰</button>
+      <span id="count" class="muted">{products.length} xe</span>
+      <label class="sort">Sắp xếp theo:
+        <select id="sort"><option value="order">Nổi bật</option><option value="asc">Giá thấp đến cao</option><option value="desc">Giá cao đến thấp</option><option value="name">Tên A-Z</option></select>
+      </label>
+      <span class="tb-sp"></span>
+      <a href="/san-pham/bang-gia/" class="btn btn-line btn-sm">Bảng giá sản phẩm</a>
+      <a href="/san-pham/so-sanh/" class="btn btn-blue btn-sm">So sánh sản phẩm</a>
+    </div>
+  </div>
+  <section class="container sp-body" id="sp-body">
+    <aside class="filters" id="filters">
+      <fieldset><legend>Loại xe</legend>
+        <label><input type="checkbox" name="lic" value="1" /> Xe yêu cầu bằng lái</label>
+        <label><input type="checkbox" name="lic" value="0" /> Xe không yêu cầu bằng lái</label>
+      </fieldset>
+      <fieldset><legend>Hình thức pin</legend>
+        <label><input type="checkbox" name="cat" value="pin-roi" /> Pin cố định</label>
+        <label><input type="checkbox" name="cat" value="doi-pin" /> Đổi pin</label>
+      </fieldset>
+      <fieldset><legend>Lọc theo giá</legend>
+        <div class="pr"><span>Từ</span><input id="pmin" type="number" value="0" min="0" step="500000" /><span>VND</span></div>
+        <div class="pr"><span>Đến</span><input id="pmax" type="number" value={maxPrice} min="0" step="500000" /><span>VND</span></div>
+      </fieldset>
+      <fieldset><legend>Màu sắc</legend>
+        <div class="colors">{[...colorSet].map(([n, hex]) => <button type="button" class="cdot" data-color={n} title={n} aria-label={n} aria-pressed="false" style={`background:${hex}`}></button>)}</div>
+      </fieldset>
+      <button type="button" id="reset" class="btn btn-line btn-sm">Xóa bộ lọc</button>
+    </aside>
+    <div>
+      <div class="grid" id="grid">{products.map((p) => <ProductCard p={p} />)}</div>
+      <p id="empty" class="muted" hidden>Không có xe phù hợp. Thử bỏ bớt bộ lọc.</p>
+    </div>
+  </section>
   <LeadForm />
 </Base>
 <style>
-.tbl-wrap{overflow-x:auto;background:#fff;border-radius:var(--radius);border:1px solid var(--line)}
-.tbl{width:100%;border-collapse:collapse;min-width:560px}
-.tbl th,.tbl td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line)}
-.tbl th{background:var(--navy);color:#fff;font-size:14px}
-.tbl td a{color:var(--blue);font-weight:700}
-.tbl .price{font-size:16px}
+.sp-hero{position:relative;text-align:center;color:#fff;padding:56px 0 44px;background:linear-gradient(rgba(16,22,32,.55),rgba(16,22,32,.55)),var(--bg) center/cover}
+.sp-hero h1{margin:0;font-size:clamp(30px,4vw,44px);font-weight:500;letter-spacing:.04em}
+.sp-hero p{margin:6px 0 18px;font-size:13px;opacity:.9}
+.search{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;max-width:420px;margin:auto;padding:0 16px}
+.search input{border:0;height:44px;outline:none;padding:0}
+.toolbar{background:#fff;border-bottom:1px solid var(--line)}
+.tb-in{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 0;font-size:12px}
+.tb-btn{background:none;border:0;font-size:12px;cursor:pointer;color:var(--ink-2)}
+.sort{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sort select{height:30px;width:auto;border:0;font-weight:600;background:transparent}
+.tb-sp{flex:1}
+.muted{color:var(--muted)}
+.sp-body{display:grid;grid-template-columns:200px 1fr;gap:32px;padding-block:28px 64px}
+.sp-body.nofilter{grid-template-columns:1fr}
+.sp-body.nofilter .filters{display:none}
+.filters{background:#fff;border-radius:8px;padding:14px;align-self:start;position:sticky;top:calc(var(--header-h) + 16px);box-shadow:0 6px 24px rgba(16,22,32,.06)}
+fieldset{border:0;border-bottom:1px solid var(--line);margin:0 0 12px;padding:0 0 12px}
+legend{font-size:12px;font-weight:600;margin-bottom:6px}
+.filters label{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--ink-2);padding:2px 0}
+.filters input[type=checkbox]{width:14px;height:14px}
+.pr{display:grid;grid-template-columns:28px 1fr 30px;gap:4px;align-items:center;font-size:11px;margin-bottom:6px}
+.pr input{height:30px;font-size:12px;padding:0 6px}
+.colors{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.cdot{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.cdot[aria-pressed=true]{box-shadow:0 0 0 2px var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:36px 28px}
+@media (max-width:900px){.sp-body{grid-template-columns:1fr}.filters{position:static}.grid{grid-template-columns:repeat(2,1fr);gap:24px 14px}}
 </style>
+<script>
+  const grid = document.getElementById('grid')!;
+  const cards = [...grid.querySelectorAll<HTMLElement>('.pc')];
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const colors = new Set<string>();
+  const apply = () => {
+    const q = $('q').value.trim().toLowerCase();
+    const lic = [...document.querySelectorAll<HTMLInputElement>('input[name=lic]:checked')].map((i) => i.value);
+    const cat = [...document.querySelectorAll<HTMLInputElement>('input[name=cat]:checked')].map((i) => i.value);
+    const min = Number($('pmin').value || 0), max = Number($('pmax').value || Infinity);
+    let n = 0;
+    cards.forEach((c) => {
+      const price = Number(c.dataset.price);
+      const ok = (!q || c.dataset.name!.includes(q)) && (!lic.length || lic.includes(c.dataset.license!)) && (!cat.length || cat.includes(c.dataset.cat!))
+        && (price === 0 || (price >= min && price <= max)) && (!colors.size || c.dataset.colors!.split('|').some((x) => colors.has(x.split(' ')[0])));
+      c.hidden = !ok; if (ok) n++;
+    });
+    $('count').textContent = `${n} xe`; document.getElementById('empty')!.hidden = n > 0;
+    const s = (document.getElementById('sort') as HTMLSelectElement).value;
+    const key = (c: HTMLElement) => s === 'name' ? c.dataset.name! : s === 'order' ? Number(c.dataset.order) : Number(c.dataset.price) || (s === 'asc' ? 1e12 : -1);
+    cards.sort((a, b) => { const x = key(a), y = key(b); return (x > y ? 1 : x < y ? -1 : 0) * (s === 'desc' ? -1 : 1); }).forEach((c) => grid.appendChild(c));
+  };
+  document.querySelectorAll('#filters input, #q, #sort').forEach((el) => el.addEventListener('input', apply));
+  document.querySelectorAll<HTMLButtonElement>('.cdot').forEach((b) => b.addEventListener('click', () => {
+    const c = b.dataset.color!; colors.has(c) ? colors.delete(c) : colors.add(c); b.setAttribute('aria-pressed', String(colors.has(c))); apply();
+  }));
+  document.getElementById('reset')!.addEventListener('click', () => { document.querySelectorAll<HTMLInputElement>('#filters input[type=checkbox]').forEach((i) => (i.checked = false)); $('pmin').value = '0'; $('pmax').value = $('pmax').defaultValue; colors.clear(); document.querySelectorAll('.cdot').forEach((b) => b.setAttribute('aria-pressed', 'false')); $('q').value = ''; apply(); });
+  document.getElementById('toggle-f')!.addEventListener('click', (e) => { const on = document.getElementById('sp-body')!.classList.toggle('nofilter'); (e.target as HTMLElement).textContent = on ? 'Hiện bộ lọc ☰' : 'Ẩn bộ lọc ☰'; });
+</script>

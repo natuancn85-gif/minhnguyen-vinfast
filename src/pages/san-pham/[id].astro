@@ -2,9 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import LeadForm from '../../components/LeadForm.astro';
+import ProductViewer from '../../components/ProductViewer.astro';
 import { getCollection, render } from 'astro:content';
 import { vnd, priceText } from '../../lib/format';
-import ProductViewer from '../../components/ProductViewer.astro';
 import s from '../../data/settings.json';
 
 export async function getStaticPaths() {
@@ -15,63 +15,218 @@ const { p, all } = Astro.props;
 const d = p.data;
 const { Content } = await render(p);
 const price = d.salePrice ?? d.price;
-const others = all.filter((o) => o.id !== p.id).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
-const specs = [['Bằng lái', d.license ? 'Cần bằng lái' : 'Không cần bằng lái'], ['Quãng đường', d.range], ['Tốc độ tối đa', d.maxSpeed], ['Pin', d.battery], ['Động cơ', d.motor], ['Thời gian sạc', d.chargeTime]].filter(([, v]) => v);
+const off = d.salePrice && d.price ? Math.round((1 - d.salePrice / d.price) * 100) : 0;
+const others = all.filter((o) => o.id !== p.id).sort((a, b) => a.data.order - b.data.order).slice(0, 8);
+const thumbs = d.colors.filter((c) => c.image).length ? d.colors.filter((c) => c.image) : [{ name: d.name, hex: '#ccc', image: d.image }];
+const highlights = [
+  ['Loại pin', d.battery ?? 'Pin LFP'],
+  ['Công suất tối đa', d.power ?? '—'],
+  ['Tốc độ tối đa', d.maxSpeed ?? '—'],
+  ['Tính năng nổi bật', d.highlight ?? (d.license ? 'Chống nước, cốp rộng' : 'Không cần bằng lái')],
+];
+const tabs: [string, [string, string | undefined][]][] = [
+  ['Thiết kế', [['Dung tích cốp', d.trunk], ['Chiều cao yên', d.seatHeight], ['Màu sắc', d.colors.map((c) => c.name).join(', ')], ['Chống nước', d.waterproof]]],
+  ['Động cơ', [['Công suất tối đa', d.power], ['Tốc độ tối đa', d.maxSpeed], ['Động cơ', d.motor], ['Bằng lái', d.license ? 'Cần bằng lái' : 'Không cần bằng lái']]],
+  ['Pin & sạc', [['Pin', d.battery], ['Quãng đường', d.range], ['Thời gian sạc', d.chargeTime], ['Hình thức pin', d.category === 'doi-pin' ? 'Hỗ trợ đổi pin' : 'Pin cố định']]],
+];
+const specs = [['Dòng xe', `VinFast ${d.name}`], ['Hình thức pin', d.category === 'doi-pin' ? 'Đổi pin' : 'Pin cố định'], ['Bằng lái', d.license ? 'Cần bằng lái' : 'Không cần bằng lái'],
+  ['Quãng đường', d.range], ['Tốc độ tối đa', d.maxSpeed], ['Công suất tối đa', d.power], ['Pin', d.battery], ['Động cơ', d.motor], ['Thời gian sạc', d.chargeTime],
+  ['Dung tích cốp', d.trunk], ['Chiều cao yên', d.seatHeight], ['Chống nước', d.waterproof], ['Màu sắc', d.colors.map((c) => c.name).join(', ')]].filter(([, v]) => v);
 const url = new URL(`/san-pham/${p.id}/`, Astro.site).href;
 const schema = [
-  {
-    '@context': 'https://schema.org', '@type': 'Product', name: `Xe máy điện VinFast ${d.name}`, description: d.summary,
-    image: [d.image, ...d.colors.map((c) => c.image).filter(Boolean)].map((u) => new URL(u!, Astro.site).href), brand: { '@type': 'Brand', name: 'VinFast' }, url,
+  { '@context': 'https://schema.org', '@type': 'Product', name: `Xe máy điện VinFast ${d.name}`, description: d.summary,
+    image: thumbs.map((t) => new URL(t.image!, Astro.site).href), brand: { '@type': 'Brand', name: 'VinFast' }, url,
     additionalProperty: specs.map(([k, v]) => ({ '@type': 'PropertyValue', name: k, value: v })),
-    offers: { '@type': 'Offer', priceCurrency: 'VND', ...(price ? { price } : {}), availability: 'https://schema.org/InStock', url,
-      seller: { '@id': new URL('/#business', Astro.site).href } },
-  },
-  {
-    '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    offers: { '@type': 'Offer', priceCurrency: 'VND', ...(price ? { price } : {}), availability: 'https://schema.org/InStock', url, seller: { '@id': new URL('/#business', Astro.site).href } } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: Astro.site?.href },
       { '@type': 'ListItem', position: 2, name: 'Sản phẩm', item: new URL('/san-pham/', Astro.site).href },
-      { '@type': 'ListItem', position: 3, name: d.name, item: url },
-    ],
-  },
+      { '@type': 'ListItem', position: 3, name: `VinFast ${d.name}`, item: url } ] },
 ];
 ---
-<Base title={`VinFast ${d.name} giá ${priceText(d)} tại Hòa Bình`} description={`Xe máy điện VinFast ${d.name}: ${d.summary} Giá ${priceText(d)}, trả góp 0 đồng tại ${s.siteName}, ${s.address}.`} image={d.image} schema={schema} type="product">
-  <div class="container breadcrumb"><a href="/">Trang chủ</a> / <a href="/san-pham/">Sản phẩm</a> / {d.name}</div>
-  <section class="container pd">
-    <div class="pd-img"><ProductViewer name={d.name} image={d.image} colors={d.colors} frames360={d.frames360} frameCount={d.frameCount} eager /></div>
-    <div>
-      <span class="eyebrow">{d.category === 'doi-pin' ? 'Xe đổi pin' : 'Xe pin rời'}</span>
-      <h1>Xe máy điện VinFast {d.name}</h1>
-      <p class="pd-sum">{d.summary}</p>
-      <div class="pd-price"><span class="price">{priceText(d)}</span>{d.salePrice && d.price && <span class="old-price">{vnd(d.price)}</span>}</div>
-      {d.colors.length > 0 && <p class="pd-cl"><strong>Màu sắc:</strong> {d.colors.map((c) => c.name).join(', ')}</p>}
-      <table class="pd-spec">{specs.map(([k, v]) => <tr><th>{k}</th><td>{v}</td></tr>)}</table>
-      <div class="pd-btns">
-        <a href="#dat-lich" class="btn btn-primary">Đặt lịch lái thử</a>
-        <a href={`tel:${s.hotline}`} class="btn btn-outline">📞 {s.hotlineDisplay}</a>
+<Base title={`Xe máy điện VinFast ${d.name} - Thông số & giá bán mới nhất`} description={`VinFast ${d.name}: ${d.summary} Giá ${priceText(d)}, trả góp 0 đồng tại ${s.siteName}, ${s.address}.`} image={d.image} schema={schema} type="product">
+  <div class="container">
+    <nav class="breadcrumb"><a href="/">Trang chủ</a> / <a href="/san-pham/">Sản phẩm</a> / VinFast {d.name}</nav>
+    <h1 class="pd-h1">VINFAST {d.name.toUpperCase()}</h1>
+  </div>
+
+  <section class="container pd" id="mua" data-id={p.id} data-name={`VinFast ${d.name}`} data-price={price ?? 0}>
+    <div class="thumbs" role="listbox" aria-label="Ảnh theo màu">
+      {thumbs.map((t, i) => <button type="button" class:list={['th', { on: i === 0 }]} data-i={i} aria-label={t.name}><span class="bike-box"><img class="bike-img" src={t.image} alt="" loading="lazy" width="300" height="200" /></span></button>)}
+    </div>
+    <div class="stage">
+      <div class="ghost" aria-hidden="true">{d.name.toUpperCase()}</div>
+      <ProductViewer name={d.name} image={d.image} colors={[]} frames360={d.frames360} frameCount={d.frameCount} eager />
+    </div>
+    <div class="buy">
+      <ol class="steps"><li class="on">Lựa chọn xe</li><li>Nhập thông tin</li><li>Hoàn tất</li></ol>
+      <div class="step s1">
+        <div class="b-price">{priceText(d)}</div>
+        {d.salePrice && d.price && <div class="b-old"><span class="old">{vnd(d.price)}</span><span class="tag">-{off}%</span></div>}
+        {d.salePrice && d.price && <div class="b-row"><span>Ưu đãi</span><b class="price">-{vnd(d.price - d.salePrice)}</b></div>}
+        <div class="b-row"><span>Quà tặng</span><small>Mũ bảo hiểm, áo mưa, phiếu bảo dưỡng</small></div>
+        <div class="b-colors">
+          <div><span class="lbl">MÀU SƠN</span><small id="cname">{thumbs[0].name}</small></div>
+          <div class="sw">{thumbs.map((t, i) => <button type="button" class:list={[{ on: i === 0 }]} data-i={i} style={`background:${t.hex}`} aria-label={t.name} title={t.name}></button>)}</div>
+        </div>
+        <div class="b-qty">
+          <div class="qty"><button type="button" data-q="-1" aria-label="Bớt">−</button><input id="qty" type="number" value="1" min="1" max="20" aria-label="Số lượng" /><button type="button" data-q="1" aria-label="Thêm">+</button></div>
+          <button type="button" class="btn btn-line" id="add">🛒 Thêm vào giỏ</button>
+        </div>
+        <div class="b-cta">
+          <button type="button" class="btn btn-dark" id="buy">Đặt mua ngay</button>
+          <a href="#dang-ky" class="btn btn-line">Nhận tư vấn</a>
+        </div>
+        <p class="note">Chuyên viên {s.siteName} sẽ liên hệ để xác nhận giá lăn bánh, ưu đãi và thủ tục trả góp.</p>
+        <p class="added" id="added" hidden>Đã thêm vào giỏ. <a href="/gio-hang/">Xem giỏ hàng →</a></p>
       </div>
+      <form class="step s2" hidden name="dat-hang" method="POST" action="/cam-on/" data-netlify="true" netlify-honeypot="bot-field">
+        <input type="hidden" name="form-name" value="dat-hang" />
+        <p hidden><label>Không điền <input name="bot-field" /></label></p>
+        <input type="hidden" name="san-pham" id="f-sp" />
+        <div><label class="f" for="o-name">Họ và tên *</label><input id="o-name" name="ho-ten" required autocomplete="name" /></div>
+        <div><label class="f" for="o-phone">Số điện thoại *</label><input id="o-phone" name="so-dien-thoai" type="tel" required pattern="[0-9 .+]{9,13}" autocomplete="tel" /></div>
+        <div><label class="f" for="o-addr">Địa chỉ nhận xe</label><input id="o-addr" name="dia-chi" autocomplete="street-address" /></div>
+        <div><label class="f" for="o-pay">Hình thức thanh toán</label><select id="o-pay" name="thanh-toan"><option>Trả thẳng</option><option>Trả góp</option></select></div>
+        <div class="b-cta"><button type="button" class="btn btn-line" id="back">← Quay lại</button><button class="btn btn-dark" type="submit">Gửi đơn đặt xe</button></div>
+      </form>
     </div>
   </section>
-  <section class="section"><div class="container prose"><Content /></div></section>
-  <section class="section soft"><div class="container">
-    <div class="section-head"><h2>Mẫu xe khác</h2></div>
-    <div class="grid grid-3">{others.map((o) => <ProductCard p={o} />)}</div>
-  </div></section>
-  <LeadForm title={`Đăng ký lái thử VinFast ${d.name}`} />
+
+  <section class="hl-sec">
+    <div class="container hl">
+      {highlights.map(([k, v], i) => <div class={`hl-i hl-${i}`}><small>{k.toUpperCase()}</small><b>{v}</b></div>)}
+      <div class="hl-bike bike-box"><img class="bike-img" src={d.image} alt="" loading="lazy" width="1200" height="800" /></div>
+    </div>
+    <div class="container feats">
+      <h2 class="sec-title normal">Tính năng nổi bật</h2>
+      <div class="tabs" role="tablist">{tabs.map(([t], i) => <button type="button" role="tab" class:list={[{ on: i === 0 }]} data-t={i}>{t}</button>)}</div>
+      {tabs.map(([, rows], i) => (
+        <div class="tab-p" data-p={i} hidden={i !== 0}>{rows.filter(([, v]) => v).map(([k, v]) => <div><small>{k.toUpperCase()}</small><b>{v}</b></div>)}</div>
+      ))}
+      <p class="disc">Thông số trên trang có thể khác nhau tùy phiên bản. Quãng đường thực tế phụ thuộc vào tải trọng, địa hình, cách đi và nhiệt độ môi trường.</p>
+    </div>
+  </section>
+
+  <section class="intro bg-white">
+    <div class="ghost-big" aria-hidden="true">{d.name.toUpperCase()}</div>
+    <div class="container intro-in">
+      <aside class="intro-card">
+        <span class="eyebrow">Giới thiệu</span>
+        <h2>Về VinFast {d.name}</h2>
+        <p>{d.summary}</p>
+        <div class="bike-box"><img class="bike-img" src={d.image} alt={`VinFast ${d.name}`} loading="lazy" width="1200" height="800" /></div>
+        <a href="#mua" class="btn btn-dark">Đặt mua xe ngay</a>
+        <a href="#dang-ky" class="btn btn-line">Đăng ký nhận tư vấn</a>
+      </aside>
+      <article class="prose"><Content /></article>
+    </div>
+  </section>
+
+  <section class="section bg-paper">
+    <div class="container">
+      <h2 class="sec-title">Thông số sản phẩm</h2>
+      <div class="spec-wrap"><table class="spec">{specs.map(([k, v]) => <tr><th>{k}</th><td>{v}</td></tr>)}</table></div>
+    </div>
+  </section>
+
+  <section class="section bg-paper-2">
+    <div class="container">
+      <h2 class="sec-title normal">Sản phẩm tương tự</h2>
+      <div class="similar">{others.map((o) => <ProductCard p={o} />)}</div>
+    </div>
+  </section>
+  <LeadForm model={d.name} image={d.image} />
 </Base>
 <style>
-.pd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:start}
-.pd-img{background:linear-gradient(180deg,#fff,var(--soft));border-radius:var(--radius);padding:24px 16px}
-.pd-cl{color:var(--muted)}
-.pd h1{font-size:clamp(28px,3.6vw,40px);color:var(--navy);margin:6px 0 10px;line-height:1.2}
-.pd-sum{color:var(--muted)}
-.pd-price .price{font-size:30px}
-.pd-colors{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:16px 0}
-.pd-colors span{display:flex;align-items:center;gap:6px;font-size:14px}
-.pd-colors i{width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
-.pd-spec{width:100%;border-collapse:collapse;margin:12px 0 20px}
-.pd-spec th,.pd-spec td{text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}
-.pd-spec th{color:var(--muted);font-weight:600;width:45%}
-.pd-btns{display:flex;gap:12px;flex-wrap:wrap}
-@media (max-width:860px){.pd{grid-template-columns:minmax(0,1fr)}}
+.pd-h1{font-size:clamp(24px,3vw,32px);font-weight:600;color:var(--blue);margin:4px 0 18px}
+.pd{display:grid;grid-template-columns:72px minmax(0,1fr) 340px;gap:24px;align-items:start;padding-bottom:48px}
+.thumbs{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto}
+.th{border:1px solid var(--line);background:#fff;border-radius:4px;padding:2px;cursor:pointer}
+.th.on{border-color:var(--blue)}
+.stage{position:relative;min-width:0}
+.ghost{position:absolute;top:2%;left:0;right:0;text-align:center;font-size:clamp(40px,6vw,72px);font-weight:600;letter-spacing:.08em;color:rgba(16,22,32,.07);pointer-events:none}
+.buy{background:#fff;border-radius:8px;padding:18px;box-shadow:0 10px 30px rgba(16,22,32,.08);position:sticky;top:calc(var(--header-h) + 16px)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;margin:0 0 16px;padding:0;font-size:10.5px}
+.steps li{background:var(--paper-2);color:var(--muted);text-align:center;padding:6px 4px;clip-path:polygon(0 0,92% 0,100% 50%,92% 100%,0 100%,8% 50%)}
+.steps li:first-child{clip-path:polygon(0 0,92% 0,100% 50%,92% 100%,0 100%)}
+.steps li.on{background:var(--blue);color:#fff}
+.b-price{font-size:30px;font-weight:600;color:var(--blue);line-height:1.1}
+.b-old{display:flex;align-items:center;gap:8px;margin:4px 0 10px}
+.b-old .old{margin:0}
+.b-row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0;font-size:12px}
+.b-row small{color:var(--muted);text-align:right}
+.b-colors{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.lbl{display:block;font-size:10px;letter-spacing:.14em;color:var(--muted)}
+.b-colors small{font-size:11px;color:var(--muted)}
+.sw{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sw button{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw button.on{box-shadow:0 0 0 2px var(--ink)}
+.b-qty{display:grid;grid-template-columns:auto 1fr;gap:8px;margin:8px 0}
+.qty{display:flex;border:1px solid var(--line);border-radius:4px}
+.qty button{width:32px;border:0;background:none;cursor:pointer;font-size:16px}
+.qty input{width:40px;border:0;text-align:center;padding:0;height:40px}
+.b-cta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{font-size:11px;color:var(--muted);margin:10px 0 0}
+.added{font-size:12px;color:var(--blue);margin:8px 0 0}
+.s2{display:grid;gap:10px}
+.hl-sec{background:radial-gradient(60% 60% at 50% 40%,#fff,var(--paper));padding:40px 0 56px;border-top:1px solid var(--line)}
+.hl{display:grid;grid-template-columns:1fr 2fr 1fr;grid-template-rows:auto auto;gap:24px;align-items:center}
+.hl-i small{display:block;font-size:10px;letter-spacing:.14em;color:var(--blue);font-weight:600}
+.hl-i b{font-size:clamp(16px,1.8vw,22px);font-weight:500}
+.hl-0{grid-column:1;grid-row:1}.hl-1{grid-column:3;grid-row:1;text-align:right}.hl-2{grid-column:1;grid-row:2}.hl-3{grid-column:3;grid-row:2;text-align:right}
+.hl-bike{grid-column:2;grid-row:1/3}
+.feats{margin-top:24px}
+.tabs{display:flex;justify-content:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:6px;width:max-content;margin:-12px auto 24px;padding:4px}
+.tabs button{border:0;background:none;padding:7px 16px;border-radius:4px;cursor:pointer;font-size:12px}
+.tabs button.on{background:var(--blue);color:#fff}
+.tab-p{display:grid;grid-template-columns:1fr 1fr;gap:18px 40px;max-width:820px;margin:auto;border-bottom:1px solid var(--line);padding-bottom:18px}
+.tab-p small{display:block;font-size:10px;letter-spacing:.12em;color:var(--muted)}
+.tab-p b{font-weight:500}
+.disc{font-size:11px;color:var(--muted);max-width:820px;margin:14px auto 0}
+.intro{position:relative;padding:80px 0 64px;overflow:hidden}
+.ghost-big{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:clamp(70px,14vw,200px);font-weight:600;letter-spacing:.06em;color:rgba(16,22,32,.05);white-space:nowrap;pointer-events:none}
+.intro-in{position:relative;display:grid;grid-template-columns:260px minmax(0,1fr);gap:48px;align-items:start}
+.intro-card{position:sticky;top:calc(var(--header-h) + 20px);display:grid;gap:10px}
+.intro-card h2{margin:0;font-size:26px;font-weight:600;line-height:1.2}
+.intro-card p{margin:0;font-size:12.5px;color:var(--muted)}
+.spec-wrap{overflow-x:auto;max-width:860px;margin:auto}
+.spec{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+.spec th,.spec td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
+.spec th{width:40%;color:var(--muted);font-weight:500}
+.similar{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 72px)/4);gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.similar > *{scroll-snap-align:start}
+@media (max-width:1000px){.pd{grid-template-columns:1fr}.thumbs{flex-direction:row;order:2;max-height:none}.thumbs .th{width:72px;flex:none}.buy{position:static}.similar{grid-auto-columns:45%}}
+@media (max-width:700px){.hl{grid-template-columns:1fr 1fr}.hl-bike{grid-column:1/-1;grid-row:1}.hl-0,.hl-1,.hl-2,.hl-3{grid-row:auto;grid-column:auto;text-align:left}.intro-in{grid-template-columns:1fr}.intro-card{position:static}.tab-p{grid-template-columns:1fr}.similar{grid-auto-columns:70%}}
 </style>
+<script>
+  const pd = document.querySelector('.pd') as HTMLElement;
+  const imgs = [...pd.querySelectorAll<HTMLImageElement>('.th img')].map((i) => i.src);
+  const names = [...pd.querySelectorAll<HTMLButtonElement>('.th')].map((b) => b.getAttribute('aria-label')!);
+  const view = pd.querySelector('.pv-img') as HTMLImageElement;
+  const is360 = !!pd.querySelector('.pv.is360');
+  let color = 0;
+  const pick = (i: number) => {
+    color = i;
+    pd.querySelectorAll('.th').forEach((b, k) => b.classList.toggle('on', k === i));
+    pd.querySelectorAll('.sw button').forEach((b, k) => b.classList.toggle('on', k === i));
+    document.getElementById('cname')!.textContent = names[i];
+    if (!is360) { view.style.opacity = '0'; setTimeout(() => { view.src = imgs[i]; view.onload = () => (view.style.opacity = '1'); }, 150); }
+  };
+  pd.querySelectorAll<HTMLButtonElement>('.th, .sw button').forEach((b) => b.addEventListener('click', () => pick(Number(b.dataset.i))));
+  const qty = document.getElementById('qty') as HTMLInputElement;
+  pd.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) => b.addEventListener('click', () => { qty.value = String(Math.max(1, Math.min(20, Number(qty.value) + Number(b.dataset.q)))); }));
+  const item = () => ({ id: pd.dataset.id, name: pd.dataset.name, price: Number(pd.dataset.price), color: names[color], image: imgs[color], qty: Number(qty.value) || 1 });
+  document.getElementById('add')!.addEventListener('click', () => { (window as any).mnCart?.add(item()); document.getElementById('added')!.hidden = false; });
+  const steps = pd.querySelectorAll('.steps li');
+  const s1 = pd.querySelector('.s1') as HTMLElement, s2 = pd.querySelector('.s2') as HTMLElement;
+  document.getElementById('buy')!.addEventListener('click', () => {
+    const it = item(); (document.getElementById('f-sp') as HTMLInputElement).value = `${it.name} - màu ${it.color} - SL ${it.qty}`;
+    s1.hidden = true; s2.hidden = false; steps[0].classList.remove('on'); steps[1].classList.add('on');
+  });
+  document.getElementById('back')!.addEventListener('click', () => { s1.hidden = false; s2.hidden = true; steps[1].classList.remove('on'); steps[0].classList.add('on'); });
+  document.querySelectorAll<HTMLButtonElement>('.tabs button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll<HTMLElement>('.tab-p').forEach((p) => (p.hidden = p.dataset.p !== b.dataset.t));
+  }));
+</script>

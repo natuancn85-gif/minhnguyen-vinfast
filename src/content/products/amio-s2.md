@@ -23,6 +23,12 @@ colors:
 range: "65 km/lần sạc"
 maxSpeed: "25 km/h"
 license: false
+power: "800 W"
+battery: "Pin LFP"
+trunk: "12 lít"
+waterproof: "IP67"
+seatHeight: "750 mm"
+chargeTime: "6 giờ (0-100%)"
 bestseller: false
 order: 10
 summary: "Xe đạp điện học sinh giá tốt, nhẹ, dễ đi."

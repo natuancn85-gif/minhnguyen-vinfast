@@ -18,6 +18,10 @@ colors:
 range: "262 km/lần sạc"
 maxSpeed: "70 km/h"
 license: true
+battery: "Pin LFP"
+trunk: "35 lít"
+waterproof: "IP67"
+seatHeight: "770 mm"
 bestseller: false
 order: 15
 summary: "Xe máy điện cho người kinh doanh, chở hàng, chạy dịch vụ, đi xa 262 km."

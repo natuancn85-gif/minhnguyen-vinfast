@@ -17,6 +17,12 @@ colors:
 range: "262 km/lần sạc"
 maxSpeed: "70 km/h"
 license: true
+power: "2.250 W"
+battery: "Pin LFP 2,4 kWh"
+trunk: "35 lít"
+waterproof: "IP67"
+seatHeight: "770 mm"
+chargeTime: "6 giờ 30 phút"
 bestseller: false
 order: 3
 summary: "Bản cao cấp với đèn pha LED projector, màn hình LED, cốp rộng."

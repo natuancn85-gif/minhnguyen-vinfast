@@ -13,6 +13,11 @@ colors:
     image: "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand-limited-1501220926/hinh-anh-milk-white-desktop-20260922.webp"
 maxSpeed: "70 km/h"
 license: true
+power: "2.250 W"
+battery: "Pin LFP 2,4 kWh"
+trunk: "35 lít"
+seatHeight: "770 mm"
+highlight: "Hỗ trợ ngang dốc, số lùi, Smart Key"
 bestseller: false
 order: 4
 summary: "Phiên bản giới hạn, có hỗ trợ đề-pa ngang dốc, số lùi và chìa khóa thông minh."

@@ -20,6 +20,12 @@ colors:
 range: "262 km/lần sạc"
 maxSpeed: "70 km/h"
 license: true
+power: "2.800 W"
+battery: "Pin LFP"
+trunk: "34 lít"
+waterproof: "IP67"
+seatHeight: "780 mm"
+highlight: "Đi xa 262 km mỗi lần sạc"
 bestseller: true
 order: 5
 summary: "Feliz thế hệ hoàn toàn mới, thiết kế thanh lịch, đi xa 262 km mỗi lần sạc."

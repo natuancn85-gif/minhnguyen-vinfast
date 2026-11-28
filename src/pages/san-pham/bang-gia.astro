@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { getCollection } from 'astro:content';
+import { vnd, priceText } from '../../lib/format';
+const products = (await getCollection('products', (p) => p.data.published)).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Bảng giá xe máy điện VinFast mới nhất" description="Bảng giá tất cả mẫu xe máy điện VinFast tại Minh Nguyễn VinFast Hòa Bình: giá niêm yết, giá ưu đãi, quãng đường, tốc độ.">
+  <section class="page-hero"><div class="container"><h1>Bảng giá sản phẩm</h1><p>Giá tham khảo, gọi hotline để có giá lăn bánh và ưu đãi mới nhất.</p></div></section>
+  <section class="section"><div class="container"><div class="tw"><table class="bt">
+    <thead><tr><th>Mẫu xe</th><th>Giá niêm yết</th><th>Giá ưu đãi</th><th>Quãng đường</th><th>Tốc độ tối đa</th><th>Pin</th><th>Bằng lái</th></tr></thead>
+    <tbody>{products.map((p) => <tr><td><a href={`/san-pham/${p.id}/`}>VinFast {p.data.name}</a></td><td>{p.data.price ? vnd(p.data.price) : 'Liên hệ'}</td><td class="price">{p.data.salePrice ? vnd(p.data.salePrice) : priceText(p.data)}</td><td>{p.data.range ?? '—'}</td><td>{p.data.maxSpeed ?? '—'}</td><td>{p.data.category === 'doi-pin' ? 'Đổi pin' : 'Cố định'}</td><td>{p.data.license ? 'Cần' : 'Không cần'}</td></tr>)}</tbody>
+  </table></div></div></section>
+  <LeadForm />
+</Base>
+<style>
+.tw{overflow-x:auto;background:#fff;border-radius:6px;border:1px solid var(--line)}
+.bt{width:100%;border-collapse:collapse;min-width:760px;font-size:13px}
+.bt th,.bt td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}
+.bt th{background:var(--night);color:#fff;font-weight:500;font-size:12px}
+.bt td a{font-weight:600}
+.bt td a:hover{color:var(--blue)}
+</style>

@@ -1,37 +1,52 @@
 ---
+import { getCollection } from 'astro:content';
 import s from '../data/settings.json';
+const policies = (await getCollection('policies')).sort((a, b) => a.data.order - b.data.order);
 const year = new Date().getFullYear();
 ---
-<footer class="ftr">
+<footer class="ftr bg-night">
   <div class="container ftr-grid">
-    <div>
-      <img src={s.logo} alt={s.siteName} class="ftr-logo" width="208" height="51" />
-      <p>{s.tagline}.</p>
-      <p>📍 {s.address}<br />🕒 {s.openingHours}</p>
+    <div class="ftr-co">
+      <img src="/images/logo-white.svg" alt={s.siteName} width="172" height="36" />
+      <p class="co-name">{s.companyName}</p>
+      {s.taxCode && <p><b>MST/MSDN:</b> {s.taxCode}</p>}
+      <p><b>Địa chỉ:</b> {s.address}</p>
+      {s.representative && <p><b>Người đại diện:</b> {s.representative}</p>}
+      <p><b>Giờ mở cửa:</b> {s.openingHours}</p>
     </div>
     <div>
-      <h3>Liên kết</h3>
-      <a href="/san-pham/">Sản phẩm</a><a href="/cua-hang/">Cửa hàng & dịch vụ</a><a href="/tin-tuc/">Tin tức</a><a href="/gioi-thieu/">Giới thiệu</a>
+      <h3>CHÍNH SÁCH</h3>
+      <ul class="pol">{policies.map((p) => <li><a href={`/chinh-sach/${p.id}/`}>{p.data.title}</a></li>)}</ul>
     </div>
     <div>
-      <h3>Liên hệ</h3>
-      <a href={`tel:${s.hotline}`}>📞 Hotline: {s.hotlineDisplay}</a>
-      <a href={`https://zalo.me/${s.zalo}`} target="_blank" rel="noopener">💬 Zalo: {s.zalo}</a>
-      {s.email && <a href={`mailto:${s.email}`}>✉️ {s.email}</a>}
-      {s.facebook && <a href={s.facebook} target="_blank" rel="noopener">Facebook</a>}
-      {s.tiktok && <a href={s.tiktok} target="_blank" rel="noopener">TikTok</a>}
-      {s.youtube && <a href={s.youtube} target="_blank" rel="noopener">YouTube</a>}
+      <h3>THÔNG TIN LIÊN HỆ</h3>
+      <p>HOTLINE: <a class="hl" href={`tel:${s.hotline}`}>{s.hotlineDisplay}</a></p>
+      <p>ZALO: <a class="hl" href={`https://zalo.me/${s.zalo}`} target="_blank" rel="noopener">{s.zalo}</a></p>
+      {s.email && <p>EMAIL: <a href={`mailto:${s.email}`}>{s.email}</a></p>}
+      <div class="soc">
+        {s.facebook && <a href={s.facebook} target="_blank" rel="noopener" aria-label="Facebook" style="background:#1877F2">f</a>}
+        <a href={`https://zalo.me/${s.zalo}`} target="_blank" rel="noopener" aria-label="Zalo" style="background:#0068FF;font-size:9px">Zalo</a>
+        {s.tiktok && <a href={s.tiktok} target="_blank" rel="noopener" aria-label="TikTok" style="background:#FE2C55">♪</a>}
+        {s.youtube && <a href={s.youtube} target="_blank" rel="noopener" aria-label="YouTube" style="background:#FF0000">▶</a>}
+      </div>
     </div>
   </div>
-  <div class="container ftr-bottom">© {year} {s.siteName}. Đại lý ủy quyền xe máy điện VinFast.</div>
+  <div class="container ftr-bot"><span>© {year} {s.siteName}</span><span>Đại lý ủy quyền xe máy điện VinFast</span></div>
 </footer>
 <style>
-.ftr{background:var(--navy);color:#cbd5e1;padding:56px 0 0;margin-top:0}
-.ftr-grid{display:grid;grid-template-columns:2fr 1fr 1.3fr;gap:40px}
-.ftr-logo{height:46px;width:auto;background:#fff;border-radius:12px;padding:6px 10px}
-.ftr h3{color:#fff;font-size:16px;margin:0 0 12px}
-.ftr a{display:block;padding:4px 0}
-.ftr a:hover{color:var(--mint)}
-.ftr-bottom{border-top:1px solid rgba(255,255,255,.12);margin-top:40px;padding:18px 0;font-size:14px}
-@media (max-width:800px){.ftr-grid{grid-template-columns:1fr}}
+.ftr{padding-top:48px;font-size:13px;color:#B6BFCA;border-top:1px solid var(--line-dark)}
+.ftr-grid{display:grid;grid-template-columns:1.2fr 1.6fr 1fr;gap:40px}
+.ftr img{height:36px;width:auto;margin-bottom:14px}
+.ftr p{margin:4px 0}
+.ftr b{color:#fff;font-weight:600}
+.co-name{color:#fff;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.ftr h3{color:#fff;font-size:12px;letter-spacing:.14em;font-weight:600;margin:4px 0 14px}
+.pol{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+.pol li{padding:3px 0;break-inside:avoid}
+.pol a:hover,.ftr a:hover{color:#fff}
+.hl{color:var(--sky);font-weight:600}
+.soc{display:flex;gap:8px;margin-top:14px}
+.soc a{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+.ftr-bot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line-dark);margin-top:36px;padding:16px 0 20px;font-size:12px;color:var(--soft)}
+@media (max-width:860px){.ftr-grid{grid-template-columns:1fr}.pol{columns:1}}
 </style>

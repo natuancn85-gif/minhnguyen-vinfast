@@ -45,6 +45,11 @@ collections:
       - { label: "Ảnh xoay 360°: đường dẫn mẫu, dùng {NN} cho số khung (01, 02...)", name: frames360, widget: string, required: false, hint: "Ví dụ /images/uploads/rasad-{NN}.webp. Chụp 24 đến 36 ảnh quanh xe, đặt tên theo số thứ tự." }
       - { label: "Số ảnh 360°", name: frameCount, widget: number, value_type: int, required: false }
       - { label: "Quãng đường mỗi lần sạc", name: range, widget: string, required: false }
+      - { label: "Công suất tối đa", name: power, widget: string, required: false }
+      - { label: "Dung tích cốp", name: trunk, widget: string, required: false }
+      - { label: "Chống nước", name: waterproof, widget: string, required: false }
+      - { label: "Chiều cao yên", name: seatHeight, widget: string, required: false }
+      - { label: "Tính năng nổi bật (1 dòng)", name: highlight, widget: string, required: false }
       - { label: "Tốc độ tối đa", name: maxSpeed, widget: string, required: false }
       - { label: "Pin", name: battery, widget: string, required: false }
       - { label: "Động cơ", name: motor, widget: string, required: false }
@@ -67,6 +72,7 @@ collections:
       - { label: Ngày đăng, name: date, widget: datetime, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", time_format: false }
       - { label: Ảnh đại diện, name: image, widget: image }
       - { label: Tóm tắt, name: summary, widget: text }
+      - { label: "Chuyên mục", name: category, widget: select, multiple: true, options: ["Tin tức", "Sự kiện & ưu đãi", "Kiến thức & thông tin", "Hoạt động cửa hàng"], default: ["Tin tức"] }
       - { label: Hiện trên web, name: published, widget: boolean, default: true }
       - { label: Nội dung, name: body, widget: markdown }
 
@@ -93,6 +99,17 @@ collections:
       - { label: Câu trả lời, name: body, widget: markdown }
       - { label: Thứ tự, name: order, widget: number, value_type: int, default: 100 }
 
+  - name: policies
+    label: Chính sách (chân trang)
+    label_singular: chính sách
+    folder: src/content/policies
+    create: true
+    identifier_field: title
+    fields:
+      - { label: Tiêu đề, name: title, widget: string }
+      - { label: Thứ tự, name: order, widget: number, value_type: int, default: 100 }
+      - { label: Nội dung, name: body, widget: markdown }
+
   - name: settings
     label: Cài đặt chung
     files:
@@ -116,9 +133,45 @@ collections:
           - { label: Facebook, name: facebook, widget: string, required: false }
           - { label: TikTok, name: tiktok, widget: string, required: false }
           - { label: YouTube, name: youtube, widget: string, required: false }
-          - { label: Tiêu đề banner trang chủ, name: heroTitle, widget: string }
-          - { label: Mô tả banner, name: heroText, widget: text }
-          - { label: Ảnh banner, name: heroImage, widget: image }
+          - { label: "Tên công ty (chân trang)", name: companyName, widget: string }
+          - { label: "Mã số thuế", name: taxCode, widget: string, required: false }
+          - { label: "Người đại diện", name: representative, widget: string, required: false }
+          - { label: "Link Messenger", name: messenger, widget: string, required: false }
+          - { label: "Trang chủ: dòng chữ nhỏ trên tiêu đề", name: heroEyebrow, widget: string }
+          - { label: "Trang chủ: tiêu đề lớn", name: heroTitle, widget: string }
+          - { label: "Trang chủ: dòng phụ (màu xám)", name: heroSubtitle, widget: string }
+          - { label: "Trang chủ: đoạn giới thiệu góc trái", name: heroText, widget: text }
+          - { label: "Trang chủ: tiêu đề khi cuộn xoay 360°", name: hero360Title, widget: string }
+          - { label: "Trang chủ: mô tả khi cuộn xoay 360°", name: hero360Text, widget: string }
+          - { label: "Trang chủ: mã xe xoay 360° (ví dụ rasad)", name: heroProduct, widget: string }
+          - { label: Ảnh chia sẻ mặc định, name: heroImage, widget: image, required: false }
+          - { label: "Dải chữ chạy ngang", name: marquee, widget: list, field: { label: Dòng chữ, name: text, widget: string } }
+          - label: Banner khuyến mãi
+            name: banners
+            widget: list
+            fields:
+              - { label: Ảnh (tỉ lệ 1920x720), name: image, widget: image }
+              - { label: Link khi bấm, name: link, widget: string }
+              - { label: Mô tả ảnh, name: alt, widget: string }
+          - { label: "Tiêu đề mục xe đổi pin", name: swapTitle, widget: string }
+          - { label: "Tiêu đề bộ sưu tập", name: collectionTitle, widget: string }
+          - label: Ảnh bộ sưu tập
+            name: collection
+            widget: list
+            fields:
+              - { label: Ảnh vuông, name: image, widget: image }
+              - { label: Mô tả ảnh, name: alt, widget: string }
+          - label: "Tính năng nổi bật (nền tối, 4 mục)"
+            name: features
+            widget: list
+            fields:
+              - { label: Tiêu đề, name: title, widget: string }
+              - { label: Mô tả, name: text, widget: text }
+              - { label: Số nổi bật, name: stat, widget: string }
+              - { label: Chú thích số, name: statLabel, widget: string }
+              - { label: Ảnh, name: image, widget: image }
+          - { label: "Ảnh nền mục số liệu", name: statsBg, widget: image }
+          - { label: "Khu vực nhận xe (form)", name: regions, widget: list, field: { label: Khu vực, name: r, widget: string } }
           - label: Số liệu nổi bật
             name: stats
             widget: list

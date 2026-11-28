@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+export async function getStaticPaths() {
+  return (await getCollection('policies')).map((p) => ({ params: { id: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const { Content } = await render(p);
+---
+<Base title={p.data.title} description={`${p.data.title} của Minh Nguyễn VinFast, đại lý xe máy điện VinFast tại Hòa Bình.`}>
+  <section class="page-hero"><div class="container"><h1>{p.data.title}</h1></div></section>
+  <section class="section bg-white"><div class="container prose"><Content /></div></section>
+</Base>

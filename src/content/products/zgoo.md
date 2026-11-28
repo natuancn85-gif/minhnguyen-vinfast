@@ -18,6 +18,11 @@ colors:
 range: "70 km/lần sạc"
 maxSpeed: "39 km/h"
 license: false
+power: "1.100 W"
+battery: "Pin LFP"
+trunk: "14 lít"
+waterproof: "IP67"
+seatHeight: "760 mm"
 bestseller: false
 order: 9
 summary: "Xe điện học sinh nhỏ gọn, màu sắc trẻ trung, không cần bằng lái."

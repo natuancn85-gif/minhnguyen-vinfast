@@ -1,15 +1,18 @@
 ---
 import s from '../data/settings.json';
 ---
-<div class="float">
-  <a href={`https://zalo.me/${s.zalo}`} target="_blank" rel="noopener" class="f-zalo" aria-label="Chat Zalo">Zalo</a>
-  <a href={`tel:${s.hotline}`} class="f-call" aria-label="Gọi hotline">📞<span>{s.hotlineDisplay}</span></a>
+<div class="fl">
+  {s.messenger && <a href={s.messenger} target="_blank" rel="noopener" aria-label="Messenger" style="background:#1877F2">💬</a>}
+  <a href={`https://zalo.me/${s.zalo}`} target="_blank" rel="noopener" aria-label="Chat Zalo" style="background:#0068FF;font-size:10px;font-weight:800">Zalo</a>
+  <a href={`tel:${s.hotline}`} aria-label={`Gọi ${s.hotlineDisplay}`} style="background:var(--blue)" class="ring">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+  </a>
+  <button type="button" aria-label="Lên đầu trang" class="top" onclick="scrollTo({top:0})">⌃</button>
 </div>
 <style>
-.float{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
-.float a{display:flex;align-items:center;gap:8px;font-weight:800;color:#fff;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
-.f-zalo{background:#0068FF;width:56px;height:56px;justify-content:center;font-size:14px}
-.f-call{background:var(--red);padding:0 18px 0 16px;height:52px;animation:pulse 2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(225,29,72,.5)}70%{box-shadow:0 0 0 14px rgba(225,29,72,0)}100%{box-shadow:0 0 0 0 rgba(225,29,72,0)}}
-@media (max-width:640px){.f-call span{display:none}.f-call{width:52px;padding:0;justify-content:center}}
+.fl{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:10px}
+.fl a,.fl button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.18);border:0;cursor:pointer}
+.fl .top{background:var(--night);font-size:16px}
+.ring{animation:ring 2.2s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(11,92,171,.45)}70%{box-shadow:0 0 0 12px rgba(11,92,171,0)}100%{box-shadow:0 0 0 0 rgba(11,92,171,0)}}
 </style>

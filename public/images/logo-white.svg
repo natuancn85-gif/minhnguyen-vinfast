@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 48" role="img" aria-label="VinFast Minh Nguyễn">
+  <path d="M4 10h9l11 22 11-22h9L27 42h-6z" fill="#ffffff"/>
+  <path d="M30 6l-5 12h7l-6 13" fill="none" stroke="#0B5CAB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="56" y="26" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="4" fill="#ffffff">VINFAST</text>
+  <text x="57" y="42" font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="3.2" fill="#B6BFCA">MINH NGUYỄN</text>
+</svg>

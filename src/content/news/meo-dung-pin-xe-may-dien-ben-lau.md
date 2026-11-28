@@ -1,8 +1,9 @@
 ---
 title: "Mẹo dùng pin xe máy điện bền lâu"
 date: 2026-11-20
-image: "/images/news-1.svg"
+image: "https://static-cms-prod.vinfastauto.com/statics/open-graph/e-scooter/hinh-anh-vinfast-evo-grand-mau-den-og.png"
 summary: "5 thói quen đơn giản giúp pin xe điện VinFast bền hơn và đi được xa hơn."
+category: ["Kiến thức & thông tin"]
 published: true
 ---
 

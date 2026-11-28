@@ -15,13 +15,122 @@
   "facebook": "",
   "tiktok": "",
   "youtube": "",
-  "heroTitle": "Xe máy điện VinFast chính hãng tại Hòa Bình",
-  "heroText": "Giá tốt, trả góp 0 đồng, giao xe tận nhà. Đến 211 Cù Chính Lan để lái thử miễn phí hôm nay.",
+  "heroTitle": "Minh Nguyễn VinFast",
+  "heroText": "Showroom xe máy điện VinFast tại 211 Cù Chính Lan, TP. Hòa Bình. Xe chính hãng, giá tốt, trả góp 0 đồng và giao xe tận nhà.",
   "heroImage": "/images/hero.svg",
   "stats": [
-    { "value": "1.000+", "label": "Khách hàng tin chọn" },
-    { "value": "20+", "label": "Mẫu xe sẵn có" },
-    { "value": "6 năm", "label": "Bảo hành xe đến" },
-    { "value": "8 năm", "label": "Bảo hành pin đến" }
-  ]
+    {
+      "value": "1",
+      "label": "Showroom tại Hòa Bình"
+    },
+    {
+      "value": "16",
+      "label": "Mẫu xe sẵn có"
+    },
+    {
+      "value": "8",
+      "label": "Năm bảo hành pin"
+    }
+  ],
+  "heroEyebrow": "Đại lý phân phối chính thức xe máy điện VinFast tại Hòa Bình",
+  "heroSubtitle": "Xe máy điện chính hãng",
+  "hero360Title": "Khám phá xe 360° ngay tại nhà.",
+  "hero360Text": "Kéo để xoay xe, xem từng góc cạnh trước khi đến cửa hàng lái thử.",
+  "heroProduct": "rasad",
+  "marquee": [
+    "Bảo hành xe 6 năm, pin tới 8 năm",
+    "Trả góp 0 đồng",
+    "Hỗ trợ kỹ thuật tận nơi",
+    "Giao xe tận nhà",
+    "Đại lý phân phối chính thức VinFast tại Hòa Bình"
+  ],
+  "banners": [
+    {
+      "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand/hinh-anh-vinfast-evo-grand-hero-banner-desktop.webp",
+      "link": "/san-pham/evo-grand/",
+      "alt": "VinFast Evo Grand"
+    },
+    {
+      "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/viper/hinh-anh-vinfast-viper-hero-banner-desktop.webp",
+      "link": "/san-pham/viper/",
+      "alt": "VinFast Viper"
+    },
+    {
+      "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/feliz-2027/hinh-anh-vinfast-feliz-2027-hero-banner-desktop.webp",
+      "link": "/san-pham/feliz-2027/",
+      "alt": "VinFast Feliz 2027"
+    }
+  ],
+  "swapTitle": "Xe đổi pin - không cần chờ sạc",
+  "collectionTitle": "Bộ sưu tập",
+  "collection": [
+    {
+      "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand/hinh-anh-VinFast-Evo-Grand-slider-content-1-desktop-20250910.webp",
+      "alt": "VinFast Evo Grand"
+    },
+    {
+      "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand/hinh-anh-VinFast-Evo-Grand-slider-content-2-desktop-20250910.webp",
+      "alt": "VinFast Evo Grand"
+    },
+    {
+      "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/rasad/hinh-anh-vinfast-rasad-gallery-02-desktop-hq-20261118.webp",
+      "alt": "VinFast Rasad"
+    },
+    {
+      "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/evo-grand/hinh-anh-VinFast-Evo-Grand-slider-content-3-desktop-20250910.webp",
+      "alt": "VinFast Evo Grand"
+    },
+    {
+      "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/rasad/hinh-anh-vinfast-rasad-gallery-03-desktop-hq-20261118.webp",
+      "alt": "VinFast Rasad"
+    }
+  ],
+  "features": [
+    {
+      "title": "Màn hình hiện đại",
+      "text": "Màn hình hiển thị rõ ràng tốc độ, quãng đường còn lại và trạng thái pin, dễ đọc cả dưới trời nắng.",
+      "stat": "TFT",
+      "statLabel": "màn hình màu",
+      "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/viper/viper-detail-01-screen-desktop.webp"
+    },
+    {
+      "title": "Cốp xe rộng rãi",
+      "text": "Cốp rộng chứa được mũ bảo hiểm, áo mưa và đồ dùng hằng ngày, trên nhiều mẫu có thêm khay để pin phụ.",
+      "stat": "45 lít",
+      "statLabel": "cốp lớn nhất",
+      "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/viper/viper-detail-02-storage-desktop.webp"
+    },
+    {
+      "title": "Giảm xóc êm ái",
+      "text": "Hệ thống giảm xóc được tinh chỉnh cho đường phố Việt Nam, đi êm cả khi chở nặng.",
+      "stat": "IP67",
+      "statLabel": "chống nước",
+      "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/viper/viper-detail-04-shock-absorber-desktop.webp"
+    },
+    {
+      "title": "Phanh an toàn",
+      "text": "Phanh đĩa trước cho lực phanh ổn định, giúp dừng xe an toàn khi đi trong phố đông.",
+      "stat": "8 năm",
+      "statLabel": "bảo hành pin",
+      "image": "https://static-cms-prod.vinfastauto.com/statics/e-scooter/viper/viper-detail-05-brake-desktop.webp"
+    }
+  ],
+  "statsBg": "https://static-cms-prod.vinfastauto.com/statics/shared/e-scooter/hinh-anh-vinfast-he-sinh-thai-toan-dien-desktop.webp",
+  "regions": [
+    "TP. Hòa Bình",
+    "Huyện Lương Sơn",
+    "Huyện Kim Bôi",
+    "Huyện Cao Phong",
+    "Huyện Tân Lạc",
+    "Huyện Mai Châu",
+    "Huyện Lạc Sơn",
+    "Huyện Yên Thủy",
+    "Huyện Lạc Thủy",
+    "Huyện Đà Bắc",
+    "Tỉnh khác"
+  ],
+  "messenger": "",
+  "companyName": "Minh Nguyễn VinFast",
+  "taxCode": "",
+  "representative": ""
 }

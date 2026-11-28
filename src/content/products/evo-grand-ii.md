@@ -17,6 +17,12 @@ colors:
 range: "262 km/lần sạc"
 maxSpeed: "70 km/h"
 license: true
+power: "2.250 W"
+battery: "Pin LFP 2,4 kWh"
+trunk: "35 lít"
+waterproof: "IP67"
+seatHeight: "770 mm"
+highlight: "Đi xa 262 km mỗi lần sạc"
 bestseller: true
 order: 2
 summary: "Phiên bản mới của Evo Grand, đi xa 262 km mỗi lần sạc, giá dễ tiếp cận."

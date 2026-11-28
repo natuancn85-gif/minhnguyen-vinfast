@@ -23,6 +23,11 @@ colors:
 range: "160 km/lần sạc"
 maxSpeed: "70 km/h"
 license: true
+power: "3.000 W"
+battery: "Pin LFP"
+trunk: "21 lít"
+seatHeight: "785 mm"
+chargeTime: "4 giờ 30 phút (0-100%)"
 bestseller: false
 order: 14
 summary: "Phong cách cổ điển, nhiều màu, hỗ trợ đổi pin."

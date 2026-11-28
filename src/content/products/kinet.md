@@ -23,6 +23,13 @@ colors:
 range: "145 km/lần sạc"
 maxSpeed: "90 km/h"
 license: true
+power: "5.200 W"
+battery: "Pin LFP"
+trunk: "22 lít"
+waterproof: "IP67"
+seatHeight: "785 mm"
+chargeTime: "9 giờ (0-100%)"
+highlight: "Tốc độ tối đa 90 km/h"
 bestseller: false
 order: 13
 summary: "Mạnh mẽ, tốc độ đến 90 km/h, hỗ trợ đổi pin nhanh."

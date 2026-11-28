@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import s from '../data/settings.json';
+---
+<Base title="Giỏ hàng" description="Giỏ hàng xe máy điện VinFast tại Minh Nguyễn VinFast.">
+  <section class="page-hero"><div class="container"><h1>Giỏ hàng</h1><p>Kiểm tra xe đã chọn và gửi đơn, nhân viên sẽ gọi lại xác nhận.</p></div></section>
+  <section class="section"><div class="container cart-in">
+    <div>
+      <div id="items"></div>
+      <p id="empty" hidden>Giỏ hàng đang trống. <a href="/san-pham/" style="color:var(--blue)">Xem các mẫu xe →</a></p>
+      <div class="total" id="total-row" hidden>Tạm tính: <b class="price" id="total"></b></div>
+    </div>
+    <form class="card co" name="gio-hang" method="POST" action="/cam-on/" data-netlify="true" netlify-honeypot="bot-field" id="co">
+      <input type="hidden" name="form-name" value="gio-hang" />
+      <p hidden><label>Không điền <input name="bot-field" /></label></p>
+      <input type="hidden" name="don-hang" id="don" />
+      <h2>Thông tin nhận xe</h2>
+      <div><label class="f" for="c-name">Họ và tên *</label><input id="c-name" name="ho-ten" required autocomplete="name" /></div>
+      <div><label class="f" for="c-phone">Số điện thoại *</label><input id="c-phone" name="so-dien-thoai" type="tel" required pattern="[0-9 .+]{9,13}" autocomplete="tel" /></div>
+      <div><label class="f" for="c-addr">Địa chỉ</label><input id="c-addr" name="dia-chi" autocomplete="street-address" /></div>
+      <div><label class="f" for="c-region">Khu vực</label><select id="c-region" name="khu-vuc">{s.regions.map((r) => <option>{r}</option>)}</select></div>
+      <div><label class="f" for="c-note">Ghi chú</label><textarea id="c-note" name="ghi-chu" rows="3"></textarea></div>
+      <button class="btn btn-dark" type="submit">Gửi đơn đặt xe</button>
+      <small>Chưa cần thanh toán. Nhân viên sẽ gọi xác nhận giá lăn bánh và cách thanh toán.</small>
+    </form>
+  </div></section>
+</Base>
+<style>
+.cart-in{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px;align-items:start}
+.row{display:grid;grid-template-columns:120px 1fr auto;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:10px}
+.row img{aspect-ratio:3/2;object-fit:cover;transform:scale(1.4)}
+.row .im{overflow:hidden}
+.row h3{margin:0;font-size:14px}
+.row small{color:var(--muted)}
+.row .ctl{display:flex;gap:6px;align-items:center}
+.row .ctl button{width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer}
+.total{text-align:right;font-size:15px;margin-top:10px}
+.co{padding:20px;display:grid;gap:12px}
+.co h2{margin:0;font-size:18px;font-weight:600}
+.co small{color:var(--muted)}
+@media (max-width:860px){.cart-in{grid-template-columns:1fr}.row{grid-template-columns:90px 1fr}.row .ctl{grid-column:1/-1}}
+</style>
+<script>
+  const cart = (window as any).mnCart;
+  const fmt = (n: number) => n ? n.toLocaleString('vi-VN') + ' đ' : 'Liên hệ';
+  const box = document.getElementById('items')!;
+  const draw = () => {
+    const items = cart.read();
+    box.innerHTML = '';
+    items.forEach((it: any, k: number) => {
+      const r = document.createElement('div'); r.className = 'row';
+      r.innerHTML = `<div class="im"><img alt="" width="120" height="80"></div><div><h3></h3><small></small><div class="price"></div></div><div class="ctl"><button data-a="-1" aria-label="Bớt">−</button><span></span><button data-a="1" aria-label="Thêm">+</button><button data-a="x" aria-label="Xóa">✕</button></div>`;
+      (r.querySelector('img') as HTMLImageElement).src = it.image;
+      r.querySelector('h3')!.textContent = it.name;
+      r.querySelector('small')!.textContent = 'Màu: ' + it.color;
+      r.querySelector('.price')!.textContent = fmt(it.price);
+      r.querySelector('.ctl span')!.textContent = it.qty;
+      r.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.onclick = () => {
+        const c = cart.read(); if (b.dataset.a === 'x') c.splice(k, 1); else { c[k].qty = Math.max(1, c[k].qty + Number(b.dataset.a)); }
+        cart.write(c); draw();
+      });
+      box.appendChild(r);
+    });
+    const total = items.reduce((a: number, i: any) => a + (i.price || 0) * i.qty, 0);
+    document.getElementById('empty')!.hidden = items.length > 0;
+    document.getElementById('total-row')!.hidden = !items.length;
+    document.getElementById('total')!.textContent = fmt(total);
+    (document.getElementById('don') as HTMLInputElement).value = items.map((i: any) => `${i.name} (${i.color}) x${i.qty}`).join('; ');
+  };
+  draw();
+  document.getElementById('co')!.addEventListener('submit', () => { try { localStorage.removeItem('mn-cart'); } catch {} });
+</script>

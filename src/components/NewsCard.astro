@@ -2,18 +2,18 @@
 import { fmtDate } from '../lib/format';
 const { n } = Astro.props;
 ---
-<article class="card nc">
-  <a href={`/tin-tuc/${n.id}/`}><img src={n.data.image} alt={n.data.title} loading="lazy" width="600" height="340" /></a>
-  <div class="nc-body">
-    <time datetime={n.data.date.toISOString()}>{fmtDate(n.data.date)}</time>
-    <h3><a href={`/tin-tuc/${n.id}/`}>{n.data.title}</a></h3>
-    <p>{n.data.summary}</p>
-  </div>
+<article class="nc2">
+  <a href={`/tin-tuc/${n.id}/`}><img src={n.data.image} alt={n.data.title} loading="lazy" width="600" height="380" /></a>
+  <time datetime={n.data.date.toISOString()}>{fmtDate(n.data.date)}</time>
+  <div class="tags">{n.data.category.map((c) => <span class="tag">{c}</span>)}</div>
+  <h3><a href={`/tin-tuc/${n.id}/`}>{n.data.title}</a></h3>
+  <p>{n.data.summary}</p>
 </article>
 <style>
-.nc-body{padding:18px 20px 22px}
-.nc time{font-size:13px;color:var(--muted)}
-.nc h3{margin:6px 0;font-size:19px;color:var(--navy);line-height:1.35}
-.nc h3 a:hover{color:var(--blue)}
-.nc p{margin:0;color:var(--muted);font-size:15px}
+.nc2 img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:4px}
+.nc2 time{display:inline-block;font-size:11px;color:var(--muted);border:1px solid var(--line);padding:1px 6px;margin:10px 0 6px;border-radius:2px}
+.tags{display:flex;gap:4px;flex-wrap:wrap}
+.nc2 h3{font-size:15px;font-weight:600;margin:8px 0 4px;line-height:1.4}
+.nc2 h3 a:hover{color:var(--blue)}
+.nc2 p{margin:0;color:var(--muted);font-size:13px}
 </style>

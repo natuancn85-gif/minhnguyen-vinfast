@@ -1,8 +1,9 @@
 ---
 title: "Nên chọn xe máy điện nào cho học sinh?"
 date: 2026-11-08
-image: "/images/news-3.svg"
+image: "https://static-cms-prod.vinfastauto.com/statics/open-graph/e-scooter/hinh-anh-vinfast-flazz-mau-do-og.png"
 summary: "Gợi ý các mẫu xe điện VinFast an toàn, không cần bằng lái cho học sinh."
+category: ["Kiến thức & thông tin"]
 published: true
 ---
 

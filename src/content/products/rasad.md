@@ -11,6 +11,8 @@ colors:
 frames360: "https://static-cms-prod.vinfastauto.com/statics/e-scooter/rasad/hinh-anh-vinfast-rasad-360-mobile-{NN}-20261117.webp"
 frameCount: 51
 license: true
+trunk: "45 lít"
+seatHeight: "765 mm"
 bestseller: true
 order: 0
 summary: "Mẫu xe máy điện cao cấp mới nhất của VinFast. Kéo chuột hoặc vuốt để xoay xe 360 độ."

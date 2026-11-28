@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { priceText } from '../../lib/format';
+const products = (await getCollection('products', (p) => p.data.published)).sort((a, b) => a.data.order - b.data.order);
+const rows: [string, (d: any) => string][] = [
+  ['Giá', (d) => priceText(d)], ['Quãng đường', (d) => d.range ?? '—'], ['Tốc độ tối đa', (d) => d.maxSpeed ?? '—'], ['Công suất tối đa', (d) => d.power ?? '—'],
+  ['Pin', (d) => d.battery ?? '—'], ['Hình thức pin', (d) => d.category === 'doi-pin' ? 'Đổi pin' : 'Cố định'], ['Bằng lái', (d) => d.license ? 'Cần' : 'Không cần'],
+  ['Dung tích cốp', (d) => d.trunk ?? '—'], ['Chiều cao yên', (d) => d.seatHeight ?? '—'], ['Chống nước', (d) => d.waterproof ?? '—'], ['Số màu', (d) => String(d.colors.length)],
+];
+const data = Object.fromEntries(products.map((p) => [p.id, { name: `VinFast ${p.data.name}`, image: p.data.image, url: `/san-pham/${p.id}/`, rows: rows.map(([, f]) => f(p.data)) }]));
+---
+<Base title="So sánh xe máy điện VinFast" description="So sánh thông số, giá bán các mẫu xe máy điện VinFast để chọn xe phù hợp.">
+  <section class="page-hero"><div class="container"><h1>So sánh sản phẩm</h1><p>Chọn tối đa 3 mẫu xe để so sánh.</p></div></section>
+  <section class="section"><div class="container">
+    <div class="pick">{[0, 1, 2].map((k) => (
+      <select data-k={k} aria-label={`Xe thứ ${k + 1}`}><option value="">Chọn xe</option>{products.map((p, i) => <option value={p.id} selected={i === k}>VinFast {p.data.name}</option>)}</select>
+    ))}</div>
+    <div class="tw"><table class="cmp" id="cmp">
+      <thead><tr><th></th>{[0, 1, 2].map((k) => <th data-h={k}></th>)}</tr></thead>
+      <tbody>{rows.map(([label], r) => <tr><th>{label}</th>{[0, 1, 2].map((k) => <td data-c={`${k}-${r}`}></td>)}</tr>)}</tbody>
+    </table></div>
+  </div></section>
+  <script is:inline define:vars={{ data }}>
+    const sels = [...document.querySelectorAll('.pick select')];
+    const draw = () => sels.forEach((s, k) => {
+      const d = data[s.value]; const h = document.querySelector(`[data-h="${k}"]`);
+      h.innerHTML = d ? `<a href="${d.url}"><span class="bx"><img src="${d.image}" alt="" width="300" height="200"></span><b></b></a>` : '';
+      if (d) h.querySelector('b').textContent = d.name;
+      document.querySelectorAll(`[data-c^="${k}-"]`).forEach((c) => { const r = Number(c.dataset.c.split('-')[1]); c.textContent = d ? d.rows[r] : ''; });
+    });
+    sels.forEach((s) => s.addEventListener('change', draw)); draw();
+  </script>
+</Base>
+<style>
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;padding-left:22%}
+.tw{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+.cmp{width:100%;border-collapse:collapse;min-width:640px;font-size:13px;table-layout:fixed}
+.cmp th,.cmp td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp tbody th{color:var(--muted);font-weight:500;width:22%}
+.cmp :global(.bx){display:block;overflow:hidden}
+.cmp :global(img){aspect-ratio:3/2;object-fit:cover;transform:scale(1.4)}
+.cmp :global(b){display:block;margin-top:6px;font-size:13px}
+@media (max-width:700px){.pick{grid-template-columns:1fr;padding-left:0}}
+</style>

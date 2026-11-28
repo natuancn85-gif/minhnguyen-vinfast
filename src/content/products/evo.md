@@ -20,6 +20,11 @@ colors:
 range: "165 km/lần sạc"
 maxSpeed: "70 km/h"
 license: true
+power: "2.450 W"
+battery: "Pin LFP"
+trunk: "12 lít"
+waterproof: "IP67"
+seatHeight: "770 mm"
 bestseller: false
 order: 6
 summary: "Nhỏ gọn, giá tốt, phù hợp đi học và đi làm trong phố."

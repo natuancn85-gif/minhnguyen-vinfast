@@ -20,6 +20,11 @@ colors:
 range: "156 km/lần sạc"
 maxSpeed: "70 km/h"
 license: true
+power: "3.000 W"
+battery: "Pin LFP 1,5 kWh"
+trunk: "10 lít"
+waterproof: "IP67"
+seatHeight: "780 mm"
 bestseller: false
 order: 12
 summary: "Feliz bản đổi pin, giá mềm, đi êm, không lo chờ sạc."

@@ -21,6 +21,9 @@ colors:
 range: "78 km/lần sạc"
 maxSpeed: "49 km/h"
 license: false
+battery: "Pin LFP 1,26 kWh"
+trunk: "17 lít"
+waterproof: "IP67"
 bestseller: false
 order: 7
 summary: "Không cần bằng lái, nhỏ gọn, hợp cho học sinh từ 16 tuổi."

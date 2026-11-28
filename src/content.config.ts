@@ -19,6 +19,11 @@ const products = defineCollection({
     battery: z.string().optional(),
     motor: z.string().optional(),
     chargeTime: z.string().optional(),
+    power: z.string().optional(),
+    trunk: z.string().optional(),
+    waterproof: z.string().optional(),
+    seatHeight: z.string().optional(),
+    highlight: z.string().optional(),
     bestseller: z.boolean().default(false),
     order: z.number().default(100),
     summary: z.string(),
@@ -33,6 +38,7 @@ const news = defineCollection({
     date: z.coerce.date(),
     image: z.string(),
     summary: z.string(),
+    category: z.array(z.string()).default(['Tin tức']),
     published: z.boolean().default(true),
   }),
 });
@@ -55,4 +61,9 @@ const faqs = defineCollection({
   }),
 });
 
-export const collections = { products, news, services, faqs };
+const policies = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/policies' }),
+  schema: z.object({ title: z.string(), order: z.number().default(100) }),
+});
+
+export const collections = { products, news, services, faqs, policies };

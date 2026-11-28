@@ -2,51 +2,24 @@
 import { vnd, priceText } from '../lib/format';
 const { p } = Astro.props;
 const d = p.data;
-const off = d.salePrice && d.price ? Math.round((1 - d.salePrice / d.price) * 100) : 0;
+const colorsAttr = d.colors.map((c) => c.name).join('|');
+const priceNum = d.salePrice ?? d.price ?? 0;
 ---
-<article class="card pc">
-  <a href={`/san-pham/${p.id}/`} class="pc-img">
-    {off > 0 && <span class="badge">-{off}%</span>}
-    {d.frames360 && <span class="badge b360">360°</span>}
-    <img class="pc-photo" src={d.image} alt={`Xe máy điện VinFast ${d.name}`} loading="lazy" width="1200" height="637" />
+<article class="pc" data-name={d.name.toLowerCase()} data-license={d.license ? '1' : '0'} data-cat={d.category} data-price={priceNum} data-colors={colorsAttr} data-order={d.order}>
+  <a href={`/san-pham/${p.id}/`} class="pc-img bike-box">
+    <img class="bike-img" src={d.image} alt={`Xe máy điện VinFast ${d.name}`} loading="lazy" width="1200" height="800" />
   </a>
-  <div class="pc-body">
-    <span class="pc-cat">{d.category === 'doi-pin' ? 'Xe đổi pin' : 'Xe pin rời'}</span>
-    <h3><a href={`/san-pham/${p.id}/`}>VinFast {d.name}</a></h3>
-    <div class="pc-colors">{d.colors.map((c, i) => <button type="button" class:list={[{ on: i === 0 }]} title={c.name} aria-label={c.name} data-img={c.image} style={`background:${c.hex}`}></button>)}</div>
-    <ul class="pc-spec">
-      {d.range && <li>🔋 {d.range}</li>}
-      {d.maxSpeed && <li>⚡ Tối đa {d.maxSpeed}</li>}
-      <li>{d.license ? '🪪 Cần bằng lái' : '🎒 Không cần bằng lái'}</li>
-    </ul>
-    <div><span class="price">{priceText(d)}</span>{d.salePrice && d.price && <span class="old-price">{vnd(d.price)}</span>}</div>
-    <a href={`/san-pham/${p.id}/`} class="btn btn-outline pc-btn">Xem chi tiết</a>
-  </div>
+  <h3><a href={`/san-pham/${p.id}/`}>VinFast {d.name}</a></h3>
+  <div class="pc-price"><span class="price">{priceText(d)}</span>{d.salePrice && d.price && <span class="old">{vnd(d.price)}</span>}</div>
+  <a href={`/san-pham/${p.id}/`} class="btn btn-line btn-sm pc-btn">Chọn mua sản phẩm <span aria-hidden="true">›</span></a>
 </article>
 <style>
-.pc{position:relative;display:flex;flex-direction:column}
-.pc-img{background:linear-gradient(180deg,#fff,var(--soft));display:block;position:relative;perspective:900px;overflow:hidden}
-.pc-photo{width:100%;aspect-ratio:3/2;object-fit:cover;transform:scale(1.42);transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .2s}
-.pc:hover .pc-photo{transform:scale(1.5) rotateY(-16deg)}
-.pc-img .badge{z-index:2}
-.b360{left:auto;right:14px;background:var(--navy)}
-.pc-body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
-.pc-cat{font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.08em}
-.pc h3{margin:0;font-size:20px;color:var(--navy)}
-.pc-colors{display:flex;gap:6px}
-.pc-colors button{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);padding:0;cursor:pointer}
-.pc-colors button.on{box-shadow:0 0 0 2px var(--blue)}
-.pc-spec{list-style:none;padding:0;margin:0;color:var(--muted);font-size:14px}
-.pc-btn{margin-top:auto}
+.pc{display:flex;flex-direction:column;gap:6px}
+.pc-img{display:block;border-radius:4px}
+.pc-img img{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.pc:hover .pc-img img{transform:scale(1.5)}
+.pc h3{margin:8px 0 0;font-size:14px;font-weight:600}
+.pc h3 a:hover{color:var(--blue)}
+.pc-price{font-size:14px}
+.pc-btn{align-self:flex-start;margin-top:8px}
 </style>
-
-<script>
-  document.querySelectorAll<HTMLElement>('.pc').forEach((card) => {
-    const img = card.querySelector('.pc-photo') as HTMLImageElement;
-    card.querySelectorAll<HTMLButtonElement>('.pc-colors button').forEach((b) => b.addEventListener('click', () => {
-      if (!b.dataset.img) return;
-      card.querySelectorAll('.pc-colors button').forEach((x) => x.classList.remove('on')); b.classList.add('on');
-      img.style.opacity = '0'; img.onload = () => (img.style.opacity = '1'); img.src = b.dataset.img;
-    }));
-  });
-</script>

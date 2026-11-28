@@ -18,6 +18,12 @@ colors:
 range: "262 km/lần sạc"
 maxSpeed: "70 km/h"
 license: true
+power: "2.250 W"
+battery: "Pin LFP 2,4 kWh"
+trunk: "35 lít"
+waterproof: "IP67"
+seatHeight: "770 mm"
+highlight: "Đi xa 262 km mỗi lần sạc"
 bestseller: true
 order: 1
 summary: "Quãng đường dài nhất phân khúc, cốp rộng, hợp đi làm và chạy xa mỗi ngày."
