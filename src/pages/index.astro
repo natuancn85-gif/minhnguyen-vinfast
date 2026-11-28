@@ -304,6 +304,7 @@ const frameHd = h.frames360Hd ? h.frames360Hd.replace('{NN}', '01') : '';
 
 <script>
   import { Spin, frameTemplate } from '../lib/spin360';
+  import { measure } from '../lib/fit';
   // Hero: xoay 360° theo cuộn và kéo (canvas, ảnh nét cao trên màn hình lớn, chuyển khung mượt)
   const hero = document.getElementById('hero') as HTMLElement;
   const img = document.getElementById('hero-img') as HTMLImageElement;
@@ -340,7 +341,13 @@ const frameHd = h.frames360Hd ? h.frames360Hd.replace('{NN}', '01') : '';
       if (cname) cname.textContent = b.dataset.name || '';
       const i = Number(b.dataset.i);
       if (i === 0 && spin.drawn >= 0) { img.hidden = true; cv.hidden = false; return; }
-      img.removeAttribute('srcset'); img.src = b.dataset.img!; img.hidden = false; cv.hidden = true;
+      // Ảnh màu tĩnh có khoảng trống khác bộ 360°: đo rồi chỉnh cỡ để xe to bằng nhau
+      const src = b.dataset.img!;
+      Promise.all([measure(sd.replace('{NN}', '01')), measure(src)]).then(([a, c]) => {
+        const k = a && c ? (a.x1 - a.x0) / (c.x1 - c.x0) : 0.8;
+        img.style.width = `calc(min(1100px, 96vw) * ${k.toFixed(3)})`;
+        img.removeAttribute('srcset'); img.src = src; img.hidden = false; cv.hidden = true;
+      });
     }));
   }
 
