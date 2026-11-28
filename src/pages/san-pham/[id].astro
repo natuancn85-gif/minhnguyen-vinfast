@@ -3,7 +3,6 @@ import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import LeadForm from '../../components/LeadForm.astro';
 import ProductViewer from '../../components/ProductViewer.astro';
-import ProductHero from '../../components/ProductHero.astro';
 import { getCollection, render } from 'astro:content';
 import { vnd, priceText } from '../../lib/format';
 import s from '../../data/settings.json';
@@ -20,10 +19,10 @@ const off = d.salePrice && d.price ? Math.round((1 - d.salePrice / d.price) * 10
 const others = all.filter((o) => o.id !== p.id).sort((a, b) => a.data.order - b.data.order).slice(0, 8);
 const thumbs = d.colors.filter((c) => c.image).length ? d.colors.filter((c) => c.image) : [{ name: d.name, hex: '#ccc', image: d.image }];
 const highlights = [
-  ['Loại pin', d.battery ?? 'Pin LFP'],
-  ['Công suất tối đa', d.power ?? '—'],
   ['Tốc độ tối đa', d.maxSpeed ?? '—'],
-  ['Tính năng nổi bật', d.highlight ?? (d.license ? 'Chống nước, cốp rộng' : 'Không cần bằng lái')],
+  ['Quãng đường', d.range ?? '—'],
+  ['Dung tích cốp', d.trunk ?? '—'],
+  ['Công suất tối đa', d.power ?? '—'],
 ];
 const tabs: [string, [string, string | undefined][]][] = [
   ['Thiết kế', [['Dung tích cốp', d.trunk], ['Chiều cao yên', d.seatHeight], ['Màu sắc', d.colors.map((c) => c.name).join(', ')], ['Chống nước', d.waterproof]]],
@@ -45,37 +44,39 @@ const schema = [
       { '@type': 'ListItem', position: 3, name: `VinFast ${d.name}`, item: url } ] },
 ];
 ---
-<Base title={`Xe máy điện VinFast ${d.name} - Thông số & giá bán mới nhất`} description={`VinFast ${d.name}: ${d.summary} Giá ${priceText(d)}, trả góp 0 đồng tại ${s.siteName}, ${s.address}.`} image={d.image} schema={schema} type="product" overlay>
-  <ProductHero p={p} subtitle={d.license ? 'Xe máy điện' : 'Xe máy điện không cần bằng lái'}>
-    <i class="rule"></i>
-    <div class="h-price">{priceText(d)}</div>
-    {d.salePrice && d.price && <div class="h-old"><span class="old">{vnd(d.price)}</span><span class="tag">-{off}%</span></div>}
-    <p class="h-sum">{d.summary}</p>
-    <div class="h-btns">
-      <a href="#mua" class="btn btn-dark">Đặt mua ngay</a>
-      <a href="#dang-ky" class="btn btn-line">Nhận tư vấn</a>
-    </div>
-  </ProductHero>
+<Base title={`Xe máy điện VinFast ${d.name} - Thông số & giá bán mới nhất`} description={`VinFast ${d.name}: ${d.summary} Giá ${priceText(d)}, trả góp 0 đồng tại ${s.siteName}, ${s.address}.`} image={d.image} schema={schema} type="product">
+  <div class="studio">
   <div class="container">
     <nav class="breadcrumb"><a href="/">Trang chủ</a> / <a href="/san-pham/">Sản phẩm</a> / VinFast {d.name}</nav>
-    <h2 class="pd-h1">Chọn màu & đặt mua VinFast {d.name}</h2>
+    <h1 class="pd-h1">VINFAST {d.name.toUpperCase()}</h1>
   </div>
 
   <section class="container pd" id="mua" data-id={p.id} data-name={`VinFast ${d.name}`} data-price={price ?? 0}>
+    <div class="thumbs-wrap">
+    <button type="button" class="th-nav" data-dir="-1" aria-label="Ảnh trước">⌃</button>
     <div class="thumbs" role="listbox" aria-label="Ảnh theo màu">
       {thumbs.map((t, i) => <button type="button" class:list={['th', { on: i === 0 }]} data-i={i} aria-label={t.name}><span class="bike-box"><img class="bike-img" src={t.image} alt="" loading="lazy" width="300" height="200" /></span></button>)}
     </div>
+    <button type="button" class="th-nav" data-dir="1" aria-label="Ảnh sau">⌄</button>
+    </div>
     <div class="stage">
       <div class="ghost" aria-hidden="true">{d.name.toUpperCase()}</div>
-      <ProductViewer name={d.name} image={d.image} colors={[]} eager />
+      <ProductViewer name={d.name} image={thumbs[0].image ?? d.image} colors={[]} frames360={d.frames360} frames360Hd={d.frames360Hd} frameCount={d.frameCount} eager />
     </div>
     <div class="buy">
       <ol class="steps"><li class="on">Lựa chọn xe</li><li>Nhập thông tin</li><li>Hoàn tất</li></ol>
       <div class="step s1">
         <div class="b-price">{priceText(d)}</div>
         {d.salePrice && d.price && <div class="b-old"><span class="old">{vnd(d.price)}</span><span class="tag">-{off}%</span></div>}
-        {d.salePrice && d.price && <div class="b-row"><span>Ưu đãi</span><b class="price">-{vnd(d.price - d.salePrice)}</b></div>}
-        <div class="b-row"><span>Quà tặng</span><small>Mũ bảo hiểm, áo mưa, phiếu bảo dưỡng</small></div>
+        {d.salePrice && d.price && <div class="b-row"><span>Ưu đãi <b class="price">-{vnd(d.price - d.salePrice)}</b></span><small>1 chương trình</small></div>}
+        <div class="b-gift">
+          <div class="b-gh"><span>🎁 Quà tặng</span><small id="gift-n">Đã chọn 0/3</small></div>
+          <div class="b-gl">
+            <label><input type="checkbox" name="qua" value="Thẻ cứu hộ" /> Thẻ cứu hộ</label>
+            <label><input type="checkbox" name="qua" value="Mũ bảo hiểm" /> Mũ bảo hiểm</label>
+            <label><input type="checkbox" name="qua" value="Áo mưa" /> Áo mưa</label>
+          </div>
+        </div>
         <div class="b-colors">
           <div><span class="lbl">MÀU SƠN</span><small id="cname">{thumbs[0].name}</small></div>
           <div class="sw">{thumbs.map((t, i) => <button type="button" class:list={[{ on: i === 0 }]} data-i={i} style={`background:${t.hex}`} aria-label={t.name} title={t.name}></button>)}</div>
@@ -86,7 +87,7 @@ const schema = [
         </div>
         <div class="b-cta">
           <button type="button" class="btn btn-dark" id="buy">Đặt mua ngay</button>
-          <a href="#dang-ky" class="btn btn-line">Nhận tư vấn</a>
+          <a href="#dang-ky" class="btn btn-line">🎧 Nhận tư vấn</a>
         </div>
         <p class="note">Chuyên viên {s.siteName} sẽ liên hệ để xác nhận giá lăn bánh, ưu đãi và thủ tục trả góp.</p>
         <p class="added" id="added" hidden>Đã thêm vào giỏ. <a href="/gio-hang/">Xem giỏ hàng →</a></p>
@@ -103,10 +104,11 @@ const schema = [
       </form>
     </div>
   </section>
+  </div>
 
   <section class="hl-sec">
     <div class="container hl">
-      {highlights.map(([k, v], i) => <div class={`hl-i hl-${i}`}><small>{k.toUpperCase()}</small><b>{v}</b></div>)}
+      {highlights.map(([k, v], i) => <div class={`hl-i hl-${i}`}><small><i class="ico" aria-hidden="true">{['⏱', '🔋', '🧳', '⚡'][i]}</i>{k.toUpperCase()}</small><b>{v}</b></div>)}
       <div class="hl-bike bike-box"><img class="bike-img" src={d.image} alt="" loading="lazy" width="1200" height="800" /></div>
     </div>
     <div class="container feats">
@@ -150,15 +152,16 @@ const schema = [
   <LeadForm model={d.name} image={d.image} />
 </Base>
 <style>
-.h-price{font-size:clamp(26px,3vw,36px);font-weight:700;color:var(--blue);line-height:1.1}
-.h-old{display:flex;gap:8px;align-items:center;margin-top:4px}
-.h-old .old{color:var(--muted);text-decoration:line-through;font-size:13px}
-.h-old .tag{background:var(--blue);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px}
-.h-sum{margin:10px 0 0;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.h-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.h-btns .btn{height:38px;font-size:12.5px;padding:0 16px}
-.rule{display:block;width:40px;height:1px;background:var(--blue);margin-bottom:10px}
-.pd-h1{padding-top:24px;font-size:clamp(24px,3vw,32px);font-weight:600;color:var(--blue);margin:4px 0 18px}
+.pd-h1{font-size:clamp(24px,3vw,32px);font-weight:600;color:var(--blue);margin:4px 0 18px}
+.studio{background:linear-gradient(rgba(11,92,171,.04) 1px,transparent 1px) 0 0/88px 88px,linear-gradient(90deg,rgba(11,92,171,.04) 1px,transparent 1px) 0 0/88px 88px,radial-gradient(60% 50% at 45% 40%,#fff,#E9EFF5)}
+.thumbs-wrap{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.th-nav{height:24px;border:0;border-radius:999px;background:rgba(255,255,255,.8);cursor:pointer;color:var(--muted);font-size:14px;line-height:1}
+.b-gift{border-top:1px solid var(--line);padding:10px 0}
+.b-gh{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px}
+.b-gh small{font-weight:400;color:var(--muted)}
+.b-gl{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12px;color:var(--ink-2)}
+.b-gl label{display:flex;gap:6px;align-items:center}
+.b-gl input{width:14px;height:14px}
 .pd{display:grid;grid-template-columns:72px minmax(0,1fr) 340px;gap:24px;align-items:start;padding-bottom:48px}
 .thumbs{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto}
 .th{border:1px solid var(--line);background:#fff;border-radius:4px;padding:2px;cursor:pointer}
@@ -191,8 +194,10 @@ const schema = [
 .s2{display:grid;gap:10px}
 .hl-sec{background:radial-gradient(60% 60% at 50% 40%,#fff,var(--paper));padding:40px 0 56px;border-top:1px solid var(--line)}
 .hl{display:grid;grid-template-columns:1fr 2fr 1fr;grid-template-rows:auto auto;gap:24px;align-items:center}
-.hl-i small{display:block;font-size:10px;letter-spacing:.14em;color:var(--blue);font-weight:600}
-.hl-i b{font-size:clamp(16px,1.8vw,22px);font-weight:500}
+.hl-i small{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.14em;color:var(--blue);font-weight:600;margin-bottom:10px}
+.hl-1 small,.hl-3 small{flex-direction:row-reverse}
+.ico{width:38px;height:38px;border-radius:50%;background:rgba(11,92,171,.08);display:grid;place-items:center;font-style:normal;font-size:14px}
+.hl-i b{font-size:clamp(18px,2vw,26px);font-weight:600;color:var(--ink-2)}
 .hl-0{grid-column:1;grid-row:1}.hl-1{grid-column:3;grid-row:1;text-align:right}.hl-2{grid-column:1;grid-row:2}.hl-3{grid-column:3;grid-row:2;text-align:right}
 .hl-bike{grid-column:2;grid-row:1/3}
 .feats{margin-top:24px}
@@ -240,6 +245,12 @@ const schema = [
   };
   document.addEventListener('hero:color', (e) => pick((e as CustomEvent).detail));
   pd.querySelectorAll<HTMLButtonElement>('.th, .sw button').forEach((b) => b.addEventListener('click', () => pick(Number(b.dataset.i))));
+  pd.querySelectorAll<HTMLButtonElement>('.th-nav').forEach((b) => b.addEventListener('click', () => {
+    const n = imgs.length; pick((color + Number(b.dataset.dir) + n) % n);
+    pd.querySelector('.th.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }));
+  const gifts = () => [...pd.querySelectorAll<HTMLInputElement>('input[name=qua]:checked')].map((i) => i.value);
+  pd.querySelectorAll('input[name=qua]').forEach((i) => i.addEventListener('change', () => { document.getElementById('gift-n')!.textContent = `Đã chọn ${gifts().length}/3`; }));
   const qty = document.getElementById('qty') as HTMLInputElement;
   pd.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) => b.addEventListener('click', () => { qty.value = String(Math.max(1, Math.min(20, Number(qty.value) + Number(b.dataset.q)))); }));
   const item = () => ({ id: pd.dataset.id, name: pd.dataset.name, price: Number(pd.dataset.price), color: names[color], image: imgs[color], qty: Number(qty.value) || 1 });
@@ -247,7 +258,7 @@ const schema = [
   const steps = pd.querySelectorAll('.steps li');
   const s1 = pd.querySelector('.s1') as HTMLElement, s2 = pd.querySelector('.s2') as HTMLElement;
   document.getElementById('buy')!.addEventListener('click', () => {
-    const it = item(); (document.getElementById('f-sp') as HTMLInputElement).value = `${it.name} - màu ${it.color} - SL ${it.qty}`;
+    const it = item(); (document.getElementById('f-sp') as HTMLInputElement).value = `${it.name} - màu ${it.color} - SL ${it.qty}${gifts().length ? ' - quà: ' + gifts().join(', ') : ''}`;
     s1.hidden = true; s2.hidden = false; steps[0].classList.remove('on'); steps[1].classList.add('on');
   });
   document.getElementById('back')!.addEventListener('click', () => { s1.hidden = false; s2.hidden = true; steps[1].classList.remove('on'); steps[0].classList.add('on'); });

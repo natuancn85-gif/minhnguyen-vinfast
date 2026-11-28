@@ -60,7 +60,7 @@ const swatches = colors.filter((c) => c.image);
       spin.onReady = () => { fitCanvas(); const th = document.querySelector('.th.on') as HTMLElement | null; if (th && th.dataset.i !== '0') return; cv!.hidden = false; img.hidden = true; };
       addEventListener('resize', fitCanvas);
     }
-    let dragging = false, startX = 0, base = 0, rot = 0, back = 0;
+    let dragging = false, startX = 0, base = 0, rot = 0, back = 0, pauseUntil = 0;
     const apply = (ry: number, rx = 0) => {
       tilt.style.transform = `rotateY(${ry}deg) rotateX(${rx}deg)`;
       floor.style.transform = `scaleX(${1 - Math.abs(ry) / 110})`;
@@ -85,7 +85,7 @@ const swatches = colors.filter((c) => c.image);
     const end = () => {
       if (!dragging) return; dragging = false;
       tilt.style.transition = '';
-      if (spin) spin.set(Math.round(spin.target));
+      if (spin) { spin.set(Math.round(spin.target)); pauseUntil = performance.now() + 2500; }
       else { clearTimeout(back); back = window.setTimeout(() => { back = 0; tilt.style.transition = 'transform 1.1s cubic-bezier(.2,.8,.2,1)'; rot = 0; apply(0); setTimeout(() => (tilt.style.transition = ''), 1100); }, 1200); }
     };
     stage.addEventListener('pointerup', end);
@@ -104,7 +104,14 @@ const swatches = colors.filter((c) => c.image);
     if (spin && 'IntersectionObserver' in window) {
       const io = new IntersectionObserver((ents) => {
         if (!ents[0].isIntersecting) return; io.disconnect(); spin!.load();
-        setTimeout(() => { if (!dragging) spin!.auto(count, 2600); }, 900);
+        // Tự xoay chậm liên tục, tạm dừng 2,5 giây sau khi khách kéo
+        let last = 0;
+        const loop = (t: number) => {
+          const dt = Math.min(64, last ? t - last : 16); last = t;
+          if (!dragging && t > pauseUntil && !cv!.hidden) spin!.set(spin!.target + (dt * count) / 8000);
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
       }, { threshold: 0.5 });
       io.observe(stage);
     }

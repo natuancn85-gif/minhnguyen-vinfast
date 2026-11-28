@@ -34,30 +34,34 @@ const list = {
       <a href="/san-pham/so-sanh/" class="btn btn-blue btn-sm">So sánh sản phẩm</a>
     </div>
   </div>
-  <section class="container sp-body" id="sp-body">
+  <div class="sp-wrap"><section class="container sp-body" id="sp-body">
     <aside class="filters" id="filters">
-      <fieldset><legend>Loại xe</legend>
+      <details open class="fs"><summary>Loại xe</summary>
         <label><input type="checkbox" name="lic" value="1" /> Xe yêu cầu bằng lái</label>
         <label><input type="checkbox" name="lic" value="0" /> Xe không yêu cầu bằng lái</label>
-      </fieldset>
-      <fieldset><legend>Hình thức pin</legend>
+      </details>
+      <details open class="fs"><summary>Hình thức pin</summary>
         <label><input type="checkbox" name="cat" value="pin-roi" /> Pin cố định</label>
         <label><input type="checkbox" name="cat" value="doi-pin" /> Đổi pin</label>
-      </fieldset>
-      <fieldset><legend>Lọc theo giá</legend>
+      </details>
+      <details open class="fs"><summary>Lọc theo giá</summary>
         <div class="pr"><span>Từ</span><input id="pmin" type="number" value="0" min="0" step="500000" /><span>VND</span></div>
         <div class="pr"><span>Đến</span><input id="pmax" type="number" value={maxPrice} min="0" step="500000" /><span>VND</span></div>
-      </fieldset>
-      <fieldset><legend>Màu sắc</legend>
+        <div class="range" style={`--a:0%;--b:100%`}>
+          <input id="rmin" type="range" min="0" max={maxPrice} step="100000" value="0" aria-label="Giá thấp nhất" />
+          <input id="rmax" type="range" min="0" max={maxPrice} step="100000" value={maxPrice} aria-label="Giá cao nhất" />
+        </div>
+      </details>
+      <details open class="fs"><summary>Màu sắc</summary>
         <div class="colors">{[...colorSet].map(([n, hex]) => <button type="button" class="cdot" data-color={n} title={n} aria-label={n} aria-pressed="false" style={`background:${hex}`}></button>)}</div>
-      </fieldset>
+      </details>
       <button type="button" id="reset" class="btn btn-line btn-sm">Xóa bộ lọc</button>
     </aside>
     <div>
       <div class="grid" id="grid">{products.map((p) => <ProductCard p={p} />)}</div>
       <p id="empty" class="muted" hidden>Không có xe phù hợp. Thử bỏ bớt bộ lọc.</p>
     </div>
-  </section>
+  </section></div>
   <LeadForm />
 </Base>
 <style>
@@ -66,25 +70,37 @@ const list = {
 .sp-hero p{margin:6px 0 18px;font-size:13px;opacity:.9}
 .search{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;max-width:420px;margin:auto;padding:0 16px}
 .search input{border:0;height:44px;outline:none;padding:0}
-.toolbar{background:#fff;border-bottom:1px solid var(--line)}
-.tb-in{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 0;font-size:12px}
+.toolbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:var(--header-h);z-index:20}
+.tb-in{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 0;font-size:13px}
+.tb-in .btn{border-radius:999px;height:38px;padding:0 18px;font-size:12.5px}
 .tb-btn{background:none;border:0;font-size:12px;cursor:pointer;color:var(--ink-2)}
 .sort{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .sort select{height:30px;width:auto;border:0;font-weight:600;background:transparent}
 .tb-sp{flex:1}
 .muted{color:var(--muted)}
-.sp-body{display:grid;grid-template-columns:200px 1fr;gap:32px;padding-block:28px 64px}
+.sp-wrap{background:radial-gradient(60% 40% at 30% 10%,#E3EEF8 0%,transparent 70%),linear-gradient(#F3F6F9,#EEF2F6)}
+.sp-body{display:grid;grid-template-columns:256px 1fr;gap:40px;padding-block:28px 72px}
 .sp-body.nofilter{grid-template-columns:1fr}
 .sp-body.nofilter .filters{display:none}
-.filters{background:#fff;border-radius:8px;padding:14px;align-self:start;position:sticky;top:calc(var(--header-h) + 16px);box-shadow:0 6px 24px rgba(16,22,32,.06)}
-fieldset{border:0;border-bottom:1px solid var(--line);margin:0 0 12px;padding:0 0 12px}
-legend{font-size:12px;font-weight:600;margin-bottom:6px}
-.filters label{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--ink-2);padding:2px 0}
+.filters{background:linear-gradient(160deg,rgba(232,241,250,.92),rgba(255,255,255,.85));backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.8);border-radius:20px;padding:18px 16px;align-self:start;position:sticky;top:calc(var(--header-h) + 90px);box-shadow:0 10px 30px rgba(16,22,32,.08)}
+.fs{border-bottom:1px solid var(--line);margin:0 0 12px;padding:0 0 12px}
+.fs summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:8px}
+.fs summary::-webkit-details-marker{display:none}
+.fs summary::after{content:'';width:7px;height:7px;border-left:1.5px solid var(--ink-2);border-top:1.5px solid var(--ink-2);transform:rotate(45deg);transition:.2s;margin-right:4px}
+.fs:not([open]) summary::after{transform:rotate(225deg)}
+.filters label{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink-2);padding:3px 0}
 .filters input[type=checkbox]{width:14px;height:14px}
-.pr{display:grid;grid-template-columns:28px 1fr 30px;gap:4px;align-items:center;font-size:11px;margin-bottom:6px}
-.pr input{height:30px;font-size:12px;padding:0 6px}
-.colors{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.cdot{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.pr{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;font-size:12px;margin-bottom:8px;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.pr span{text-align:center;color:var(--muted)}
+.pr span:first-child{border-right:1px solid var(--line);height:100%;display:grid;place-items:center}
+.pr input{height:38px;font-size:13.5px;padding:0 8px;border:0}
+.range{position:relative;height:22px;margin:6px 4px 0}
+.range::before{content:'';position:absolute;left:0;right:0;top:10px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--line) var(--a),var(--blue) var(--a),var(--blue) var(--b),var(--line) var(--b))}
+.range input{position:absolute;inset:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;height:22px;border:0;padding:0}
+.range input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--blue);cursor:pointer}
+.range input::-moz-range-thumb{pointer-events:auto;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--blue);cursor:pointer}
+.colors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;justify-items:center}
+.cdot{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
 .cdot[aria-pressed=true]{box-shadow:0 0 0 2px var(--blue)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:36px 28px}
 @media (max-width:900px){.sp-body{grid-template-columns:1fr}.filters{position:static}.grid{grid-template-columns:repeat(2,1fr);gap:24px 14px}}
@@ -111,10 +127,15 @@ legend{font-size:12px;font-weight:600;margin-bottom:6px}
     const key = (c: HTMLElement) => s === 'name' ? c.dataset.name! : s === 'order' ? Number(c.dataset.order) : Number(c.dataset.price) || (s === 'asc' ? 1e12 : -1);
     cards.sort((a, b) => { const x = key(a), y = key(b); return (x > y ? 1 : x < y ? -1 : 0) * (s === 'desc' ? -1 : 1); }).forEach((c) => grid.appendChild(c));
   };
+  const rmin = $('rmin'), rmax = $('rmax'), range = document.querySelector('.range') as HTMLElement;
+  const paint = () => { const M = Number(rmax.max) || 1; range.style.setProperty('--a', `${(Number($('pmin').value) / M) * 100}%`); range.style.setProperty('--b', `${(Math.min(M, Number($('pmax').value)) / M) * 100}%`); };
+  rmin.addEventListener('input', () => { if (+rmin.value > +rmax.value) rmin.value = rmax.value; $('pmin').value = rmin.value; paint(); apply(); });
+  rmax.addEventListener('input', () => { if (+rmax.value < +rmin.value) rmax.value = rmin.value; $('pmax').value = rmax.value; paint(); apply(); });
+  ['pmin', 'pmax'].forEach((id) => $(id).addEventListener('input', () => { rmin.value = $('pmin').value; rmax.value = $('pmax').value; paint(); }));
   document.querySelectorAll('#filters input, #q, #sort').forEach((el) => el.addEventListener('input', apply));
   document.querySelectorAll<HTMLButtonElement>('.cdot').forEach((b) => b.addEventListener('click', () => {
     const c = b.dataset.color!; colors.has(c) ? colors.delete(c) : colors.add(c); b.setAttribute('aria-pressed', String(colors.has(c))); apply();
   }));
-  document.getElementById('reset')!.addEventListener('click', () => { document.querySelectorAll<HTMLInputElement>('#filters input[type=checkbox]').forEach((i) => (i.checked = false)); $('pmin').value = '0'; $('pmax').value = $('pmax').defaultValue; colors.clear(); document.querySelectorAll('.cdot').forEach((b) => b.setAttribute('aria-pressed', 'false')); $('q').value = ''; apply(); });
+  document.getElementById('reset')!.addEventListener('click', () => { document.querySelectorAll<HTMLInputElement>('#filters input[type=checkbox]').forEach((i) => (i.checked = false)); $('pmin').value = '0'; $('pmax').value = $('pmax').defaultValue; rmin.value = '0'; rmax.value = rmax.max; paint(); colors.clear(); document.querySelectorAll('.cdot').forEach((b) => b.setAttribute('aria-pressed', 'false')); $('q').value = ''; apply(); });
   document.getElementById('toggle-f')!.addEventListener('click', (e) => { const on = document.getElementById('sp-body')!.classList.toggle('nofilter'); (e.target as HTMLElement).textContent = on ? 'Hiện bộ lọc ☰' : 'Ẩn bộ lọc ☰'; });
 </script>

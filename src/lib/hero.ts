@@ -12,6 +12,9 @@ export function initHero(root: HTMLElement) {
   const cv = root.querySelector('.ph-cv') as HTMLCanvasElement | null;
   const head = root.querySelector('.ph-head') as HTMLElement | null;
   const cname = root.querySelector('.ph-cname');
+  const hint = root.querySelector('.ph-hint') as HTMLElement | null;
+  const hint0 = hint?.textContent || '';
+  const name0 = (root.querySelector('.ph-br .sw button') as HTMLElement | null)?.dataset.name || '';
   const sd = root.dataset.frames || '';
   const count = Number(root.dataset.count || 0);
   const scrollMode = root.dataset.scroll === '1';
@@ -57,7 +60,7 @@ export function initHero(root: HTMLElement) {
   let sx = 0, lx = 0, lt = 0, base = 0, rot = 0, back = 0;
   const pxPerFrame = () => (bike.clientWidth * 0.9) / Math.max(1, count);
   bike.addEventListener('pointerdown', (e) => {
-    dragging = true; touched(); sx = lx = e.clientX; lt = performance.now(); vel = 0;
+    dragging = true; if (!is360 || color === 0) touched(); sx = lx = e.clientX; lt = performance.now(); vel = 0;
     base = is360 ? drag : rot; clearTimeout(back);
     tilt.style.transition = 'none';
     try { bike.setPointerCapture(e.pointerId); } catch {}
@@ -110,6 +113,11 @@ export function initHero(root: HTMLElement) {
     if (cname) cname.textContent = b.dataset.name || '';
     color = Number(b.dataset.i);
     root.dispatchEvent(new CustomEvent('hero:color', { detail: color, bubbles: true }));
+    if (hint) {
+      // Chỉ màu đầu có bộ ảnh xoay 360°, báo rõ cho khách khi chọn màu khác
+      hint.textContent = is360 && color !== 0 ? `Màu này chưa có ảnh 360°. Chọn ${name0} để xoay` : hint0;
+      root.classList.remove('touched');
+    }
     if (is360 && color === 0 && spin && spin.drawn >= 0) { img.hidden = true; cv!.hidden = false; return; }
     const src = b.dataset.img!;
     sizeStatic(src).then(() => {
