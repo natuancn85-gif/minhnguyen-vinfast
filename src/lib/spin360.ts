@@ -77,7 +77,9 @@ export class Spin {
     const a = this.nearest(base);
     if (a < 0) return;
     const b = this.ok[this.mod(base + 1)] ? this.mod(base + 1) : a;
-    const k = `${a}|${b}|${b === a ? 0 : Math.round(t * 20)}`;
+    // Giữ khung lâu, chỉ hòa trộn nhanh ở cuối để không bị bóng mờ
+    const x = Math.min(1, Math.max(0, (t - 0.55) / 0.45)), al = x * x * (3 - 2 * x);
+    const k = `${a}|${b}|${b === a ? 0 : Math.round(al * 20)}`;
     if (k === this.key) return;
     this.key = k;
     const { width: w, height: h } = this.canvas;
@@ -85,7 +87,7 @@ export class Spin {
     ctx.clearRect(0, 0, w, h);
     ctx.globalAlpha = 1;
     ctx.drawImage(this.imgs[a]!, 0, 0, w, h);
-    if (b !== a && t > 0.04) { ctx.globalAlpha = t; ctx.drawImage(this.imgs[b]!, 0, 0, w, h); ctx.globalAlpha = 1; }
+    if (b !== a && al > 0.03) { ctx.globalAlpha = al; ctx.drawImage(this.imgs[b]!, 0, 0, w, h); ctx.globalAlpha = 1; }
     this.drawn = a;
   }
 }

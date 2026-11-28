@@ -3,7 +3,7 @@
 import { Spin, frameTemplate } from './spin360';
 import { measure } from './fit';
 
-const TURN_MS = 12000; // tự xoay 1 vòng trong 12 giây
+const TURN_MS = 10000; // tự xoay 1 vòng trong 10 giây
 
 export function initHero(root: HTMLElement) {
   const bike = root.querySelector('.ph-bike') as HTMLElement;
