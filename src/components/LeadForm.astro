@@ -12,7 +12,7 @@ const pic = image ?? products.find((p) => p.id === 'feliz-2027')?.data.image ?? 
       <a href={`tel:${s.hotline}`} class="lead-hl">{s.hotlineDisplay}</a>
       <div class="bike-box lead-img"><img class="bike-img" src={pic} alt="Xe máy điện VinFast" loading="lazy" width="1200" height="800" /></div>
     </div>
-    <form name="tu-van" method="POST" action="/cam-on/" data-netlify="true" netlify-honeypot="bot-field" class="lead-f">
+    <form name="tu-van" method="POST" action="/cam-on/" data-vindms class="lead-f">
       <input type="hidden" name="form-name" value="tu-van" />
       <p hidden><label>Không điền ô này <input name="bot-field" /></label></p>
       <div><label class="f" for="lf-name">Họ và tên *</label><input id="lf-name" name="ho-ten" placeholder="Nguyễn Văn A" required autocomplete="name" /></div>
