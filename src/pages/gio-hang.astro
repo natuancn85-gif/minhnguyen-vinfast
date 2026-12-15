@@ -10,7 +10,7 @@ import s from '../data/settings.json';
       <p id="empty" hidden>Giỏ hàng đang trống. <a href="/san-pham/" style="color:var(--blue)">Xem các mẫu xe →</a></p>
       <div class="total" id="total-row" hidden>Tạm tính: <b class="price" id="total"></b></div>
     </div>
-    <form class="card co" name="gio-hang" method="POST" action="/cam-on/" data-netlify="true" netlify-honeypot="bot-field" id="co">
+    <form class="card co" name="gio-hang" method="POST" action="/cam-on/" data-vindms id="co">
       <input type="hidden" name="form-name" value="gio-hang" />
       <p hidden><label>Không điền <input name="bot-field" /></label></p>
       <input type="hidden" name="don-hang" id="don" />
@@ -67,5 +67,5 @@ import s from '../data/settings.json';
     (document.getElementById('don') as HTMLInputElement).value = items.map((i: any) => `${i.name} (${i.color}) x${i.qty}`).join('; ');
   };
   draw();
-  document.getElementById('co')!.addEventListener('submit', () => { try { localStorage.removeItem('mn-cart'); } catch {} });
+  document.getElementById('co')!.addEventListener('vindms:sent', () => { try { localStorage.removeItem('mn-cart'); } catch {} });
 </script>
